@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monitoreo de plagas</title>
+<meta name="claude:search" content="Aplicación móvil para registrar monitoreos de plagas y enfermedades planta por planta en cada pante de cultivo, con puntos fijo, variable y perimetral. Se marcan incidencias con listas desplegables, se cuentan trips por flor, se toman fotos y se calcula el porcentaje de incidencia. Exporta cada pante como Excel, informe con fotos y paquete ZIP.">
+<meta name="theme-color" content="#4b1d47">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday field tool, used standing in a crop row in sunlight
+   IDEA the paper BPA 18 sheet turned into a clipboard: one plant per card, coloured by sampling point
+   PICTURE the live plant card (number, point colour, marked pests) plus the 50-cell pante map
+   COLOUR white ground, blackberry #4b1d47 bar, leaf green actions, the sheet's blue/green/orange points
+   TYPE Barlow Semi Condensed for numbers and titles, Barlow for text
+   LAYOUT one column up to 640px; sticky tabs on top, sticky prev/next at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161216);--ink:light-dark(#1d171c,#f1ecef);--mut:light-dark(#6b6169,#a99fa7);--line:light-dark(#e4dde2,#3a3138);--card:light-dark(#faf8f9,#211b20);--mora:#4b1d47;--mora2:light-dark(#4b1d47,#c98bc1);--leaf:light-dark(#2e6b37,#7fc38a);--leafbg:light-dark(#e3f1e3,#1f3322);--fb:light-dark(#dbe8f6,#1d2c3f);--fc:light-dark(#2f6fb5,#7fb0ea);--vb:light-dark(#e1f0dc,#1f3320);--vc:light-dark(#3a8a46,#86c98f);--pb:light-dark(#fbe5d2,#3d2a1a);--pc:light-dark(#c96a1d,#f0a35f);--red:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:-.01em}
+button,select,input,textarea{font:inherit;color:inherit}
+.top{background:var(--mora);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.tb{padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;max-width:672px;margin:0 auto}
+.top h1{font-size:21px;margin:0;line-height:1.1}
+.top small{display:block;font:500 14px Barlow,system-ui,sans-serif;opacity:.85}
+.top .bk{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;font-size:22px}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 120px max(16px,env(safe-area-inset-left))}
+.tabs{display:flex;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .in{display:flex;max-width:640px;margin:0 auto;width:100%}
+.tabs button{flex:1;border:0;background:none;min-height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--mora2);border-bottom-color:var(--mora2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
+.btn.mor{background:var(--mora);border-color:var(--mora);color:#fff}
+.btn.dan{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn.full{width:100%}
+.btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+label.f{display:block;font-weight:600;font-size:14px;color:var(--mut);margin:14px 0 4px}
+input.i,select.i,textarea.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+textarea.i{min-height:80px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{flex:1;text-align:center}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:12px;font-weight:700;font-size:18px}
+.seg input:checked+span{background:var(--mora);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--fc);outline-offset:-3px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card);margin-bottom:12px}
+.mon{display:block;width:100%;text-align:left;cursor:pointer}
+.mon h3{margin:0;font-size:22px}
+.meta{color:var(--mut);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--leafbg);color:var(--leaf);margin-left:6px;vertical-align:middle}
+.tag.ab{background:var(--pb);color:var(--pc)}
+.plant{border-radius:16px;padding:14px 16px;border-left:8px solid}
+.pF{background:var(--fb);border-color:var(--fc)}
+.pV{background:var(--vb);border-color:var(--vc)}
+.pP{background:var(--pb);border-color:var(--pc)}
+.plant .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.plant .big{font-size:clamp(44px,13vw,64px);font-weight:700;line-height:1}
+.plant .of{font-size:20px;color:var(--mut);font-family:"Barlow Semi Condensed",sans-serif}
+.pt{font-weight:700;font-size:18px}
+.pF .pt{color:var(--fc)}.pV .pt{color:var(--vc)}.pP .pt{color:var(--pc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:44px;border-radius:99px;padding:6px 14px;border:2px solid var(--mora2);background:var(--mora);color:#fff;font-weight:600;cursor:pointer;text-align:left}
+.chip.o{background:var(--bg);color:var(--mora2)}
+.chip b{margin-left:6px;opacity:.8}
+.empty{color:var(--mut);margin:12px 0}
+.map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.map button{min-height:36px;border:0;border-radius:6px;font:600 13px "Barlow Semi Condensed",sans-serif;cursor:pointer;position:relative;padding:0;color:var(--ink);opacity:.55}
+.map button.rv{opacity:1}
+.map .F{background:var(--fb)}.map .V{background:var(--vb)}.map .P{background:var(--pb)}
+.map button.on::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.map button.cur{outline:3px solid var(--mora2);outline-offset:-1px;opacity:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.navb{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}
+.navb .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+.navb .btn{flex:1;font-size:18px}
+.tr{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px 10px;align-items:center}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.stp button{border:0;background:none;width:56px;min-height:48px;font-size:24px;cursor:pointer;flex:none}
+.stp input{width:100%;border:0;text-align:center;font:700 18px "Barlow Semi Condensed",sans-serif;background:none;min-height:44px;padding:0}
+.tr .h{font-weight:600}
+.bars .r{display:grid;grid-template-columns:minmax(0,1fr) 3.5em 4em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.bars .r.z{color:var(--mut)}
+.bars .bar{height:8px;border-radius:4px;background:var(--line);grid-column:1/-1;overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--mora2)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:8px;margin:8px 0 14px}
+.kp div{border:1px solid var(--line);border-radius:12px;padding:10px}
+.kp b{display:block;font:700 30px/1.1 "Barlow Semi Condensed",sans-serif}
+.kp span{font-size:14px;color:var(--mut)}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ph figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.ph figcaption{padding:8px;font-size:14px}
+.ph .btn{min-height:40px;width:100%;border-radius:0;border-width:1px 0 0}
+.hid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+h2{font-size:24px;margin:22px 0 6px}
+h2:first-child{margin-top:4px}
+.note{font-size:14px;color:var(--mut)}
+.cfg .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.cfg .ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}
+.cfg .ck input{width:22px;height:22px}
+.cfg .opts{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw;transition:opacity .2s;opacity:0;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:16px">Cargando monitoreos…</p></div>
+<input type="file" id="fotoIn" class="hid" accept="image/*" capture="environment" multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="impIn" class="hid" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY='mpe.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const p2=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const ahora=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const fF=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(s||'')};
+const safe=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'x';
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const GR={enf:'Enfermedades',fruta:'Daños en fruta',ins:'Insectos y ácaros'};
+const PT={F:'Fijo',V:'Variable',P:'Perimetral'};
+const punto=i=>{if(i<=40){const k=(i-1)%4;return k===0?'F':k===3?'P':'V'}return (i-41)%3===0?'F':'V'};
+const DEF=[['Agalla de corona','enf'],['Alga anaranjada','enf'],['Antracnosis','enf'],['Fusarium','enf'],['Roya','enf'],['Botritis (planta-flor-fruto)','enf'],['Mildiu velloso (Peronospora hojas)','enf'],['Mildiu velloso (Peronospora frutos)','enf',1],['Tizón del estambre','enf',1],['Hongo café','enf'],['Celda blanca','fruta',1],['Fruta barbuda','fruta',1],['Fruta bicolor','fruta',1],['Malformada','fruta',1],['Araña de dos puntos','ins'],['Ácaro blanco','ins'],['Trips (envés de la hoja)','ins'],['Pulgón','ins'],['Mosca del vinagre','ins',1],['Gusano','ins'],['Mosca blanca','ins'],['Chinche','ins'],['Escarabajo','ins'],['Barrenador de la corona','ins'],['Barrenador del tallo','ins'],['Gallina ciega','ins']];
+const ESTR=['Arriba','Medio','Abajo'];
+
+function seed(){
+  const cfg={empresa:'Sociedad Productiva, S.A.',producto:'Mora Tupi',frecuencia:'Diario',realizado:'',supervisor:'',
+    plagas:DEF.map((d,i)=>({id:'p'+p2(i+1),n:d[0],g:d[1],f:!!d[2],off:false})),
+    etapas:[{n:'Crecimiento',fruta:false,trips:false},{n:'Floración',fruta:true,trips:true},{n:'Fructificación',fruta:true,trips:true},{n:'Cosecha',fruta:true,trips:true}]};
+  const pl={};const mk=(ids,ps)=>ps.forEach(i=>{(pl[i]??=[]).push(...ids)});
+  mk(['p15'],[3,7,8,15,22]);mk(['p06'],[5,18]);mk(['p17'],[7,11,19,23]);mk(['p11'],[14]);
+  const ex={id:uid(),ejemplo:true,fecha:hoy(),pante:'Ejemplo 12',etapa:'Floración',n:50,clima:'Soleado',realizado:'',supervisor:'',hi:'07:15',hf:'',plantas:pl,rev:Array.from({length:24},(_,i)=>i+1),trips:[[3,1,0],[2,2,1],[0,1,0],[4,2,1],[1,0,0]],fotos:[],obs:'Monitoreo de ejemplo: puede borrarlo desde Resumen.',cerrado:false};
+  return {cfg,mons:[ex],view:'inicio',cur:null,tab:'plantas',pl:25};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!S.cfg||!Array.isArray(S.mons))S=null}catch(e){S=null}
+if(!S)S=seed();
+let storeOk=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){if(storeOk)toast('No se pudo guardar en este teléfono. Exporte sus datos.');storeOk=false}};
+let tt;
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+
+/* ---------- fotos en IndexedDB ---------- */
+let dbp=null;const memF=new Map();const urls=new Map();
+function idb(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('mpe-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}).catch(()=>null);return dbp}
+function tx(d,mode,fn){return new Promise((res,rej)=>{const t=d.transaction('f',mode);const q=fn(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})}
+async function putF(id,b){const d=await idb();if(!d){memF.set(id,b);return}try{await tx(d,'readwrite',s=>s.put(b,id))}catch(e){memF.set(id,b)}}
+async function getF(id){if(memF.has(id))return memF.get(id);const d=await idb();if(!d)return null;try{return await tx(d,'readonly',s=>s.get(id))}catch(e){return null}}
+async function delF(id){memF.delete(id);const d=await idb();if(d)try{await tx(d,'readwrite',s=>s.delete(id))}catch(e){}}
+async function comprimir(file){
+  try{const u=URL.createObjectURL(file);const img=new Image();img.src=u;await new Promise((r,j)=>{img.onload=r;img.onerror=j});
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b||file}catch(e){return file}
+}
+
+/* ---------- utilidades de datos ---------- */
+const cur=()=>S.mons.find(m=>m.id===S.cur);
+const etapa=m=>S.cfg.etapas.find(e=>e.n===m.etapa)||{n:m.etapa,fruta:true,trips:true};
+const activas=()=>S.cfg.plagas.filter(p=>!p.off);
+const aplica=(m,p)=>!p.f||etapa(m).fruta;
+const plagaN=id=>(S.cfg.plagas.find(p=>p.id===id)||{n:id}).n;
+function conteo(m){const tot={},pt={};let con=0;for(let i=1;i<=m.n;i++){const a=m.plantas[i]||[];if(a.length)con++;const k=punto(i);for(const p of a){tot[p]=(tot[p]||0)+1;(pt[p]??={F:0,V:0,P:0})[k]++}}return {tot,pt,con}}
+const nPts=n=>{const r={F:0,V:0,P:0};for(let i=1;i<=n;i++)r[punto(i)]++;return r};
+const tripsTot=m=>(m.trips||[]).flat().reduce((a,b)=>a+(+b||0),0);
+
+/* ---------- vistas ---------- */
+function top(title,sub,back,extra){return `<header class="top"><div class="tb">${back?`<button class="bk" data-act="${back}" aria-label="Volver">‹</button>`:''}<div><h1>${esc(title)}</h1>${sub?`<small>${esc(sub)}</small>`:''}</div></div>${extra||''}</header>`}
+function vInicio(){
+  const ms=[...S.mons].sort((a,b)=>(b.fecha+b.hi).localeCompare(a.fecha+a.hi));
+  return top('Monitoreo de plagas','Registro BPA 18 · '+S.cfg.producto)+`<main class="wrap">
+  <button class="btn pri full" data-act="go-nuevo" style="font-size:19px;min-height:56px">+ Nuevo monitoreo de pante</button>
+  <h2>Monitoreos guardados</h2>
+  ${ms.length?ms.map(m=>{const c=conteo(m);return `<button class="card mon" data-act="open" data-id="${esc(m.id)}">
+    <h3>Pante ${esc(m.pante)}${m.ejemplo?'<span class="tag ab">Ejemplo</span>':''}${m.cerrado?'<span class="tag">Finalizado</span>':'<span class="tag ab">En curso</span>'}</h3>
+    <div class="meta">${esc(fF(m.fecha))} · ${esc(m.etapa)} · ${m.n} plantas · inicio ${esc(m.hi)}${m.hf?' – fin '+esc(m.hf):''}</div>
+    <div class="meta">Revisadas ${m.rev.length}/${m.n} · plantas con incidencia ${c.con} · fotos ${m.fotos.length}</div></button>`}).join(''):'<p class="empty">Aún no hay monitoreos. Toque “Nuevo monitoreo de pante”.</p>'}
+  <h2>Datos y respaldo</h2>
+  <div class="row"><button class="btn" data-act="exp-csv">Todos los pantes (CSV)</button><button class="btn" data-act="exp-backup">Respaldo (JSON)</button></div>
+  <div class="row" style="margin-top:10px"><label class="btn" for="impIn">Importar respaldo</label><button class="btn" data-act="go-cfg">Configuración</button></div>
+  <p class="note">Los datos se guardan en este teléfono. Exporte cada pante al terminar para compartirlo o cargarlo al servidor. El respaldo JSON no incluye fotos: las fotos van en el paquete ZIP de cada pante.</p>
+  </main>`;
+}
+function vNuevo(){
+  const c=S.cfg;const pantes=[...new Set(S.mons.filter(m=>!m.ejemplo).map(m=>m.pante))];
+  return top('Nuevo monitoreo','Datos del encabezado','go-inicio')+`<main class="wrap"><form id="fNuevo">
+  <div class="row"><div><label class="f" for="nFecha">Fecha</label><input class="i" type="date" id="nFecha" value="${hoy()}" required></div>
+  <div><label class="f" for="nPante">Pante</label><input class="i" id="nPante" list="dlPantes" required autocomplete="off" placeholder="Número o nombre"><datalist id="dlPantes">${pantes.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div></div>
+  <label class="f" for="nEtapa">Etapa</label><select class="i" id="nEtapa">${c.etapas.map((e,i)=>`<option value="${i}" ${i===1?'selected':''}>${esc(e.n)}${e.fruta?'':' (sin fruta ni trips)'}</option>`).join('')}</select>
+  <label class="f">Plantas a monitorear</label>
+  <div class="seg"><label><input type="radio" name="nN" value="50" checked><span>50 plantas</span></label><label><input type="radio" name="nN" value="35"><span>35 plantas</span></label></div>
+  <label class="f" for="nClima">Clima</label><select class="i" id="nClima">${['Soleado','Parcialmente nublado','Nublado','Lluvioso'].map(x=>`<option>${x}</option>`).join('')}</select>
+  <div class="row"><div><label class="f" for="nReal">Realizado por</label><input class="i" id="nReal" value="${esc(c.realizado)}" autocomplete="name"></div>
+  <div><label class="f" for="nSup">Supervisor</label><input class="i" id="nSup" value="${esc(c.supervisor)}"></div></div>
+  <p class="note">La hora de inicio se registra al crear el monitoreo.</p>
+  <button class="btn pri full" type="submit" style="margin-top:8px;font-size:19px">Comenzar monitoreo</button></form></main>`;
+}
+function vMon(){
+  const m=cur();if(!m){S.view='inicio';return vInicio()}
+  const t=S.tab;const T=[['plantas','Plantas'],['trips','Trips'],['fotos','Fotos ('+m.fotos.length+')'],['resumen','Resumen']];
+  let body=t==='trips'?vTrips(m):t==='fotos'?vFotos(m):t==='resumen'?vResumen(m):vPlantas(m);
+  return top('Pante '+m.pante,fF(m.fecha)+' · '+m.etapa+' · '+m.n+' plantas','go-inicio',`<nav class="tabs"><div class="in">${T.map(([k,l])=>`<button class="${t===k?'on':''}" data-act="tab" data-t="${k}">${esc(l)}</button>`).join('')}</div></nav>`)+`<main class="wrap">${body}</main>`;
+}
+function vPlantas(m){
+  const i=Math.min(Math.max(S.pl||1,1),m.n);S.pl=i;const k=punto(i);const sel=m.plantas[i]||[];const c=conteo(m);
+  const disp=activas().filter(p=>aplica(m,p)&&!sel.includes(p.id));
+  const vistas=disp.filter(p=>c.tot[p.id]);
+  const opt=Object.keys(GR).map(g=>{const ps=disp.filter(p=>p.g===g);return ps.length?`<optgroup label="${GR[g]}">${ps.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('')}</optgroup>`:''}).join('');
+  return `<section class="plant p${k}" aria-label="Planta ${i}">
+    <div class="hd"><div><span class="big num">${i}</span> <span class="of">de ${m.n}</span></div><span class="pt">${PT[k]}</span></div>
+    ${sel.length?`<div class="chips">${sel.map(p=>`<button class="chip" data-act="tog" data-p="${esc(p)}" aria-label="Quitar ${esc(plagaN(p))}">${esc(plagaN(p))}<b>✕</b></button>`).join('')}</div>`:'<p class="empty">Sin incidencias en esta planta.</p>'}
+    <select class="i" id="addp" aria-label="Agregar plaga o enfermedad"><option value="">+ Agregar plaga o enfermedad…</option>${opt}</select>
+    ${vistas.length?`<p class="note" style="margin:12px 0 0">Ya encontradas en este pante, toque para marcar:</p><div class="chips">${vistas.map(p=>`<button class="chip o" data-act="tog" data-p="${esc(p.id)}">${esc(p.n)}</button>`).join('')}</div>`:''}
+    <div class="row" style="margin-top:10px"><label class="btn" for="fotoIn" data-act="foto" data-pl="${i}">Foto de esta planta${(m.fotos.filter(f=>f.planta==i).length)?' ('+m.fotos.filter(f=>f.planta==i).length+')':''}</label></div>
+  </section>
+  ${etapa(m).fruta?'':`<p class="note">Etapa ${esc(m.etapa)}: no se muestran daños en fruta ni plagas de flor; en el informe quedan en 0.</p>`}
+  <h2>Mapa del pante</h2>
+  <div class="map">${Array.from({length:m.n},(_,j)=>{const n=j+1;const on=(m.plantas[n]||[]).length;return `<button class="${punto(n)}${on?' on':''}${m.rev.includes(n)?' rv':''}${n===i?' cur':''}" data-act="pl" data-i="${n}" aria-label="Planta ${n}${on?', con incidencia':''}">${n}</button>`}).join('')}</div>
+  <div class="legend"><span><i style="background:var(--fc)"></i>Fijo</span><span><i style="background:var(--vc)"></i>Variable</span><span><i style="background:var(--pc)"></i>Perimetral</span><span><i style="background:var(--red);border-radius:50%"></i>Con incidencia</span></div>
+  <p class="note">Revisadas ${m.rev.length} de ${m.n}. Las casillas pálidas aún no se han revisado.</p>
+  <div class="navb"><div class="in"><button class="btn" data-act="prev" ${i<=1?'disabled':''}>‹ Anterior</button><button class="btn mor" data-act="next">${i>=m.n?'Ir al resumen':'Siguiente ›'}</button></div></div>`;
+}
+function vTrips(m){
+  if(!etapa(m).trips)return `<p class="empty">La etapa ${esc(m.etapa)} no incluye conteo de trips por flor. En el informe queda en 0.</p><p class="note">Puede cambiarlo en Configuración → Etapas.</p>`;
+  const t=m.trips;const tot=tripsTot(m);
+  return `<h2>Trips por flor</h2><p class="note">5 plantas por pante, 3 flores por planta (arriba, medio, abajo).</p>
+  <div class="kp"><div><b>${tot}</b><span>trips en total</span></div><div><b>${(tot/15).toFixed(2)}</b><span>promedio por flor</span></div></div>
+  ${t.map((r,i)=>`<div class="card"><h3 style="margin:0 0 8px">Planta ${i+1} <span class="meta">· ${r.reduce((a,b)=>a+(+b||0),0)} trips</span></h3>
+  <div class="tr">${r.map((v,j)=>`<span class="h">${ESTR[j]}</span><div class="stp"><button data-act="tr" data-i="${i}" data-j="${j}" data-d="-1" aria-label="Restar">−</button><input inputmode="numeric" pattern="[0-9]*" data-tr="${i},${j}" value="${+v||0}" aria-label="Planta ${i+1} ${ESTR[j]}"><button data-act="tr" data-i="${i}" data-j="${j}" data-d="1" aria-label="Sumar">+</button></div>`).join('')}</div></div>`).join('')}`;
+}
+function vFotos(m){
+  const ps=activas().filter(p=>aplica(m,p));
+  return `<h2>Fotos del pante</h2>
+  <div class="card"><div class="row"><div><label class="f" for="fpPl">Planta</label><select class="i" id="fpPl"><option value="">General del pante</option>${Array.from({length:m.n},(_,j)=>`<option ${j+1===S.pl?'selected':''}>${j+1}</option>`).join('')}</select></div>
+  <div><label class="f" for="fpPg">Plaga o enfermedad</label><select class="i" id="fpPg"><option value="">Sin especificar</option>${ps.map(p=>`<option value="${esc(p.id)}">${esc(p.n)}</option>`).join('')}</select></div></div>
+  <label class="f" for="fpNota">Nota</label><input class="i" id="fpNota" placeholder="Ej.: daño en envés, hoja baja">
+  <label class="btn pri full" for="fotoIn" data-act="foto" data-pl="form" style="margin-top:12px">Tomar o elegir foto</label></div>
+  ${m.fotos.length?`<div class="ph">${m.fotos.map(f=>`<figure><img data-fid="${esc(f.id)}" alt="Foto planta ${esc(f.planta||'general')}"><figcaption><b>${f.planta?'Planta '+esc(f.planta):'General'}</b>${f.plaga?' · '+esc(plagaN(f.plaga)):''}<br><span class="meta">${esc(f.t)}${f.nota?' · '+esc(f.nota):''}</span></figcaption><button class="btn dan" data-act="del-foto" data-id="${esc(f.id)}">Borrar</button></figure>`).join('')}</div>`:'<p class="empty">Aún no hay fotos en este pante.</p>'}
+  <p class="note">Las fotos se reducen a 1600 px y se guardan en el teléfono. Se exportan en el paquete ZIP y en el informe.</p>`;
+}
+function vResumen(m){
+  const c=conteo(m);const ps=activas().filter(p=>aplica(m,p));const N=nPts(m.n);
+  const rows=[...ps].sort((a,b)=>(c.tot[b.id]||0)-(c.tot[a.id]||0));
+  const mx=Math.max(1,...rows.map(p=>c.tot[p.id]||0));
+  return `<div class="kp"><div><b>${c.con}</b><span>plantas con incidencia</span></div><div><b>${pct(c.con,m.n)}%</b><span>del pante</span></div><div><b>${m.rev.length}/${m.n}</b><span>revisadas</span></div>${etapa(m).trips?`<div><b>${(tripsTot(m)/15).toFixed(2)}</b><span>trips por flor</span></div>`:''}</div>
+  <h2>Incidencia por plaga</h2><p class="note">% = plantas con la plaga ÷ ${m.n} plantas. Entre paréntesis: fijo / variable / perimetral.</p>
+  <div class="bars">${rows.map(p=>{const v=c.tot[p.id]||0;const q=c.pt[p.id]||{F:0,V:0,P:0};return `<div class="r${v?'':' z'}"><span>${esc(p.n)}${v?` <span class="meta">(${q.F}/${q.V}/${q.P})</span>`:''}</span><span class="n">${v}</span><span class="n">${pct(v,m.n)}%</span>${v?`<div class="bar"><i style="width:${v/mx*100}%"></i></div>`:''}</div>`}).join('')}</div>
+  <p class="note">Puntos en este pante: ${N.F} fijos, ${N.V} variables, ${N.P} perimetrales.</p>
+  <h2>Datos del monitoreo</h2>
+  <div class="row"><div><label class="f" for="mHi">Hora inicio</label><input class="i" type="time" id="mHi" data-mf="hi" value="${esc(m.hi)}"></div><div><label class="f" for="mHf">Hora fin</label><input class="i" type="time" id="mHf" data-mf="hf" value="${esc(m.hf)}"></div></div>
+  <div class="row"><div><label class="f" for="mCl">Clima</label><input class="i" id="mCl" data-mf="clima" value="${esc(m.clima)}"></div><div><label class="f" for="mRe">Realizado por</label><input class="i" id="mRe" data-mf="realizado" value="${esc(m.realizado)}"></div></div>
+  <label class="f" for="mSu">Supervisor</label><input class="i" id="mSu" data-mf="supervisor" value="${esc(m.supervisor)}">
+  <label class="f" for="mOb">Observaciones</label><textarea class="i" id="mOb" data-mf="obs">${esc(m.obs)}</textarea>
+  <div style="margin-top:14px">${m.cerrado?`<button class="btn full" data-act="reabrir">Reabrir monitoreo</button>`:`<button class="btn pri full" data-act="finalizar">Finalizar y registrar hora fin</button>`}</div>
+  <h2>Exportar este pante</h2>
+  <button class="btn mor full" data-act="exp-zip">Paquete completo (.zip)</button>
+  <p class="note">Incluye Excel con formato BPA 18 (ceros en las casillas vacías), datos JSON para el servidor, fotos e informe.</p>
+  <div class="row"><button class="btn" data-act="exp-xlsx">Solo Excel</button><button class="btn" data-act="exp-html">Informe con fotos</button><button class="btn" data-act="exp-json">Datos JSON</button></div>
+  <h2>Eliminar</h2><button class="btn dan full" data-act="del-mon">Eliminar este monitoreo</button>`;
+}
+function vCfg(){
+  const c=S.cfg;
+  return top('Configuración','Plagas, etapas y encabezado','go-inicio')+`<main class="wrap cfg">
+  <h2>Encabezado del informe</h2>
+  <div class="row"><div><label class="f" for="cEm">Empresa</label><input class="i" id="cEm" data-cf="empresa" value="${esc(c.empresa)}"></div><div><label class="f" for="cPr">Producto</label><input class="i" id="cPr" data-cf="producto" value="${esc(c.producto)}"></div></div>
+  <div class="row"><div><label class="f" for="cFr">Frecuencia</label><input class="i" id="cFr" data-cf="frecuencia" value="${esc(c.frecuencia)}"></div><div><label class="f" for="cRe">Realizado por (predeterminado)</label><input class="i" id="cRe" data-cf="realizado" value="${esc(c.realizado)}"></div></div>
+  <label class="f" for="cSu">Supervisor (predeterminado)</label><input class="i" id="cSu" data-cf="supervisor" value="${esc(c.supervisor)}">
+  <h2>Etapas</h2><p class="note">Marque qué se revisa en cada etapa. Lo que no se revisa queda en 0 en el informe.</p>
+  ${c.etapas.map((e,i)=>`<div class="r"><input class="i" data-ee="${i}:n" value="${esc(e.n)}" aria-label="Nombre de etapa"><button class="btn dan" data-act="del-etapa" data-i="${i}">Quitar</button>
+  <div class="opts"><label class="ck"><input type="checkbox" data-ee="${i}:fruta" ${e.fruta?'checked':''}>Flor y fruta</label><label class="ck"><input type="checkbox" data-ee="${i}:trips" ${e.trips?'checked':''}>Trips por flor</label></div></div>`).join('')}
+  <div class="row" style="margin-top:10px"><input class="i" id="newEt" placeholder="Nueva etapa"><button class="btn" data-act="add-etapa">Agregar etapa</button></div>
+  <h2>Plagas y enfermedades</h2><p class="note">“Solo con flor/fruta” oculta la plaga en etapas sin fruta. “Activa” desmarcada la quita de la lista sin borrar registros anteriores.</p>
+  ${Object.keys(GR).map(g=>`<h3>${GR[g]}</h3>${c.plagas.map((p,i)=>p.g!==g?'':`<div class="r"><input class="i" data-pp="${i}:n" value="${esc(p.n)}" aria-label="Nombre"><select class="i" data-pp="${i}:g" aria-label="Grupo" style="width:auto">${Object.keys(GR).map(k=>`<option value="${k}" ${k===p.g?'selected':''}>${GR[k]}</option>`).join('')}</select>
+  <div class="opts"><label class="ck"><input type="checkbox" data-pp="${i}:f" ${p.f?'checked':''}>Solo con flor/fruta</label><label class="ck"><input type="checkbox" data-pp="${i}:on" ${p.off?'':'checked'}>Activa</label></div></div>`).join('')}`).join('')}
+  <div class="card" style="margin-top:14px"><label class="f" for="npN" style="margin-top:0">Nueva plaga o enfermedad</label><input class="i" id="npN" placeholder="Nombre">
+  <div class="row" style="margin-top:8px"><select class="i" id="npG">${Object.keys(GR).map(k=>`<option value="${k}">${GR[k]}</option>`).join('')}</select><label class="ck" style="align-self:center"><input type="checkbox" id="npF">Solo con flor/fruta</label></div>
+  <button class="btn pri full" data-act="add-plaga" style="margin-top:10px">Agregar</button></div>
+  <h2>Puntos de muestreo</h2><p class="note">Orden tomado de su hoja: Fijo, Variable, Variable, Perimetral hasta la planta 40; después Fijo, Variable, Variable. En 50 plantas: 13 fijos (26%), 27 variables (54%), 10 perimetrales (20%).</p>
+  </main>`;
+}
+function render(){
+  const v=S.view;const sy=v===render.lv&&S.tab===render.lt?scrollY:0;
+  $('#app').innerHTML=v==='nuevo'?vNuevo():v==='cfg'?vCfg():v==='mon'?vMon():vInicio();
+  render.lv=S.view;render.lt=S.tab;scrollTo(0,sy);
+  document.querySelectorAll('img[data-fid]').forEach(async im=>{const id=im.dataset.fid;let u=urls.get(id);if(!u){const b=await getF(id);if(!b)return;u=URL.createObjectURL(b);urls.set(id,u)}im.src=u});
+}
+
+/* ---------- eventos ---------- */
+let fotoCtx=null;
+function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent='Toque otra vez para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const m=cur();
+  if(a==='foto'){fotoCtx=b.dataset.pl==='form'?{planta:$('#fpPl').value,plaga:$('#fpPg').value,nota:$('#fpNota').value}:{planta:b.dataset.pl,plaga:'',nota:''};return}
+  if(a==='go-inicio'){S.view='inicio'}
+  else if(a==='go-nuevo'){S.view='nuevo'}
+  else if(a==='go-cfg'){S.view='cfg'}
+  else if(a==='open'){S.cur=b.dataset.id;S.view='mon';S.tab='plantas';const mm=cur();S.pl=Math.min(mm.n,(mm.rev.length?Math.max(...mm.rev)+1:1))}
+  else if(a==='tab'){S.tab=b.dataset.t}
+  else if(a==='pl'){S.pl=+b.dataset.i}
+  else if(a==='prev'){S.pl=Math.max(1,S.pl-1)}
+  else if(a==='next'){if(!m.rev.includes(S.pl))m.rev.push(S.pl);if(S.pl>=m.n)S.tab='resumen';else S.pl++}
+  else if(a==='tog'){const arr=m.plantas[S.pl]??=[];const k=arr.indexOf(b.dataset.p);if(k>=0)arr.splice(k,1);else{arr.push(b.dataset.p);if(!m.rev.includes(S.pl))m.rev.push(S.pl)}if(!arr.length)delete m.plantas[S.pl]}
+  else if(a==='tr'){const i=+b.dataset.i,j=+b.dataset.j;m.trips[i][j]=Math.max(0,(+m.trips[i][j]||0)+(+b.dataset.d))}
+  else if(a==='finalizar'){m.hf=ahora();m.cerrado=true;toast('Monitoreo finalizado a las '+m.hf)}
+  else if(a==='reabrir'){m.cerrado=false}
+  else if(a==='del-mon'){return arm(b,()=>{m.fotos.forEach(f=>delF(f.id));S.mons=S.mons.filter(x=>x!==m);S.view='inicio';save();render();toast('Monitoreo eliminado')})}
+  else if(a==='del-foto'){return arm(b,()=>{delF(b.dataset.id);m.fotos=m.fotos.filter(f=>f.id!==b.dataset.id);save();render()})}
+  else if(a==='del-etapa'){return arm(b,()=>{S.cfg.etapas.splice(+b.dataset.i,1);save();render()})}
+  else if(a==='add-etapa'){const n=$('#newEt').value.trim();if(!n)return toast('Escriba el nombre de la etapa');S.cfg.etapas.push({n,fruta:true,trips:true})}
+  else if(a==='add-plaga'){const n=$('#npN').value.trim();if(!n)return toast('Escriba el nombre');S.cfg.plagas.push({id:'p'+uid(),n,g:$('#npG').value,f:$('#npF').checked,off:false});toast('Agregada: '+n)}
+  else if(a.startsWith('exp-')){exportar(a.slice(4),m);return}
+  else return;
+  save();render();
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;const m=cur();
+  if(t.id==='addp'&&t.value){(m.plantas[S.pl]??=[]).push(t.value);if(!m.rev.includes(S.pl))m.rev.push(S.pl);save();render();return}
+  if(t.dataset.ee){const [i,k]=t.dataset.ee.split(':');const et=S.cfg.etapas[+i];if(k==='n'){const old=et.n;et.n=t.value.trim()||old;S.mons.forEach(x=>{if(x.etapa===old)x.etapa=et.n})}else et[k]=t.checked;save();return}
+  if(t.dataset.pp){const [i,k]=t.dataset.pp.split(':');const p=S.cfg.plagas[+i];if(k==='n')p.n=t.value.trim()||p.n;else if(k==='g'){p.g=t.value;save();render();return}else if(k==='f')p.f=t.checked;else if(k==='on')p.off=!t.checked;save();return}
+  if(t.id==='fotoIn'){
+    const files=[...t.files];t.value='';if(!files.length||!m)return;const ctx=fotoCtx||{planta:S.pl,plaga:'',nota:''};
+    for(const f of files){const id=uid();const b=await comprimir(f);await putF(id,b);m.fotos.push({id,planta:ctx.planta?+ctx.planta:'',plaga:ctx.plaga||'',nota:ctx.nota||'',t:ahora()})}
+    save();render();toast(files.length>1?files.length+' fotos guardadas':'Foto guardada');return}
+  if(t.id==='impIn'){const f=t.files[0];t.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.cfg||!Array.isArray(j.mons))throw 0;
+    for(const p of j.cfg.plagas||[])if(!S.cfg.plagas.some(x=>x.id===p.id))S.cfg.plagas.push(p);
+    let n=0;for(const x of j.mons){const k=S.mons.findIndex(y=>y.id===x.id);if(k>=0)S.mons[k]=x;else S.mons.push(x);n++}
+    save();render();toast(n+' monitoreos importados')}catch(err){toast('El archivo no es un respaldo válido')}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;const m=cur();
+  if(t.dataset.mf&&m){m[t.dataset.mf]=t.value;save()}
+  else if(t.dataset.cf){S.cfg[t.dataset.cf]=t.value;save()}
+  else if(t.dataset.tr&&m){const [i,j]=t.dataset.tr.split(',').map(Number);m.trips[i][j]=Math.max(0,parseInt(t.value,10)||0);save()}
+});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.tr)render()});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='fNuevo')return;e.preventDefault();
+  const et=S.cfg.etapas[+$('#nEtapa').value]||{n:''};
+  const m={id:uid(),fecha:$('#nFecha').value||hoy(),pante:$('#nPante').value.trim(),etapa:et.n,n:+document.querySelector('[name=nN]:checked').value,clima:$('#nClima').value,realizado:$('#nReal').value.trim(),supervisor:$('#nSup').value.trim(),hi:ahora(),hf:'',plantas:{},rev:[],trips:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fotos:[],obs:'',cerrado:false};
+  if(m.realizado)S.cfg.realizado=m.realizado;if(m.supervisor)S.cfg.supervisor=m.supervisor;
+  S.mons.push(m);S.cur=m.id;S.view='mon';S.tab='plantas';S.pl=1;save();render();
+});
+
+/* ---------- ZIP (sin compresión) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+const enc=s=>new TextEncoder().encode(s);
+function zip(files,type){
+  const d=new Date();const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();const tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const parts=[],cen=[];let off=0;
+  for(const f of files){const nm=enc(f.name);const da=typeof f.data==='string'?enc(f.data):f.data;const c=crc32(da);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,c,true);h.setUint32(18,da.length,true);h.setUint32(22,da.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h,nm,da);
+    const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,c,true);ch.setUint32(20,da.length,true);ch.setUint32(24,da.length,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+    cen.push(ch,nm);off+=30+nm.length+da.length}
+  const cs=cen.reduce((a,x)=>a+x.byteLength,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e],{type:type||'application/zip'});
+}
+
+/* ---------- Excel (.xlsx) ---------- */
+const xe=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=n=>{let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=(n-r-1)/26}return s};
+function SB(name){const rows={};return {name,rows,merges:[],cols:[],pane:null,set(r,c,v,s,f){(rows[r]??={c:{}}).c[c]={v,s,f}},ht(r,h){(rows[r]??={c:{}}).ht=h},mset(r,c1,c2,v,s){this.set(r,c1,v,s);for(let c=c1+1;c<=c2;c++)this.set(r,c,'',s);if(c2>c1)this.merges.push(col(c1)+r+':'+col(c2)+r)}}}
+function sheetXML(sb){
+  const cell=(r,c,x)=>{const ref=col(c)+r;const s=x.s?` s="${x.s}"`:'';if(x.f)return `<c r="${ref}"${s}><f>${xe(x.f)}</f>${typeof x.v==='number'?`<v>${x.v}</v>`:''}</c>`;if(typeof x.v==='number')return `<c r="${ref}"${s}><v>${x.v}</v></c>`;if(x.v===''||x.v==null)return `<c r="${ref}"${s}/>`;return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(x.v)}</t></is></c>`};
+  const rs=Object.keys(sb.rows).map(Number).sort((a,b)=>a-b).map(r=>{const R=sb.rows[r];return `<row r="${r}"${R.ht?` ht="${R.ht}" customHeight="1"`:''}>${Object.keys(R.c).map(Number).sort((a,b)=>a-b).map(c=>cell(r,c,R.c[c])).join('')}</row>`}).join('');
+  const pane=sb.pane?`<pane xSplit="${sb.pane[0]}" ySplit="${sb.pane[1]}" topLeftCell="${col(sb.pane[0]+1)}${sb.pane[1]+1}" activePane="bottomRight" state="frozen"/>`:'';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${sb.cols.length?`<cols>${sb.cols.map(([a,b,w])=>`<col min="${a}" max="${b}" width="${w}" customWidth="1"/>`).join('')}</cols>`:''}<sheetData>${rs}</sheetData>${sb.merges.length?`<mergeCells count="${sb.merges.length}">${sb.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}</worksheet>`;
+}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9D9D9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" textRotation="90" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="10" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="2" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function xlsx(sheets){
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+  const wr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  return zip([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wr},{name:'xl/styles.xml',data:STYLES},...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXML(s)}))],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function libro(m,fotoNames){
+  const c=S.cfg;const P=activas();const N=m.n;const c0=3;const cT=c0+P.length;const last=Math.max(cT,27);
+  const a=SB('BPA 18');a.cols=[[1,1,8],[2,2,11],[c0,cT-1,5.2],[cT,cT,7]];
+  a.set(1,1,'MONITOREO DE PLAGAS Y ENFERMEDADES',6);a.set(2,1,'Registro BPA 18 · Versión 3');
+  const pares=[['EMPRESA:',c.empresa,'PRODUCTO:',c.producto],['FECHA:',fF(m.fecha),'FRECUENCIA:',c.frecuencia],['PANTE:',m.pante,'ETAPA:',m.etapa],['HORA INICIO:',m.hi,'HORA FIN:',m.hf],['CLIMA:',m.clima,'PLANTAS:',String(N)],['REALIZADO POR:',m.realizado,'SUPERVISOR:',m.supervisor]];
+  const mid=Math.max(14,Math.floor(last/2)+1);
+  pares.forEach((p,k)=>{const r=3+k;a.mset(r,1,2,p[0],5);a.mset(r,3,mid-2,p[1],12);a.mset(r,mid,mid+2,p[2],5);a.mset(r,mid+3,last,p[3],12)});
+  const H=10;a.ht(H,170);a.set(H,1,'Planta',9);a.set(H,2,'Punto',9);P.forEach((p,j)=>a.set(H,c0+j,p.n,1));a.set(H,cT,'Total planta',1);
+  const c1=col(c0),cl=col(cT-1);
+  for(let i=1;i<=N;i++){const r=H+i;const k=punto(i);const s={F:2,V:3,P:4}[k];const arr=m.plantas[i]||[];let t=0;
+    a.set(r,1,i,s);a.set(r,2,PT[k],s);P.forEach((p,j)=>{const v=arr.includes(p.id)&&aplica(m,p)?1:0;t+=v;a.set(r,c0+j,v,s)});a.set(r,cT,t,s,`SUM(${c1}${r}:${cl}${r})`)}
+  const rT=H+N+1,rP=rT+1;const cn=conteo(m);
+  a.mset(rT,1,2,'TOTAL',5);a.mset(rP,1,2,'% INCIDENCIA',5);
+  const ptsRows=[['Incid. fijo','F','Fijo'],['Incid. variable','V','Variable'],['Incid. perimetral','P','Perimetral']];
+  ptsRows.forEach((x,k)=>a.mset(rP+1+k,1,2,x[0],5));
+  let gt=0;
+  for(let j=0;j<=P.length;j++){const cc=c0+j;const L=col(cc);const isT=j===P.length;const v=isT?0:(aplica(m,P[j])?(cn.tot[P[j].id]||0):0);
+    if(isT){gt=Object.entries(cn.tot).filter(([id])=>{const p=P.find(x=>x.id===id);return p&&aplica(m,p)}).reduce((s,[,n])=>s+n,0)}
+    const tv=isT?gt:v;
+    a.set(rT,cc,tv,10,`SUM(${L}${H+1}:${L}${H+N})`);
+    if(!isT){a.set(rP,cc,N?tv/N:0,7,`${L}${rT}/${N}`);
+      ptsRows.forEach((x,k)=>{const q=aplica(m,P[j])?((cn.pt[P[j].id]||{})[x[1]]||0):0;a.set(rP+1+k,cc,q,10,`COUNTIFS($B$${H+1}:$B$${H+N},"${x[2]}",${L}${H+1}:${L}${H+N},1)`)})}}
+  const r0=rP+6;a.mset(r0,1,8,'CONTEO DE TRIPS POR FLOR (5 plantas × 3 flores)',5);
+  a.mset(r0+1,1,2,'Estrato',9);for(let k=0;k<5;k++)a.set(r0+1,3+k,'P'+(k+1),9);a.set(r0+1,8,'Total',9);
+  const tr=etapa(m).trips?m.trips:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  ESTR.forEach((e,j)=>{const r=r0+2+j;a.mset(r,1,2,e,5);let s=0;for(let k=0;k<5;k++){const v=+tr[k][j]||0;s+=v;a.set(r,3+k,v,8)}a.set(r,8,s,10,`SUM(C${r}:G${r})`)});
+  const rt=r0+5;a.mset(rt,1,2,'Total',5);let gs=0;for(let k=0;k<6;k++){const L=col(3+k);const v=k<5?ESTR.reduce((s,_,j)=>s+(+tr[k][j]||0),0):0;if(k<5)gs+=v;a.set(rt,3+k,k<5?v:gs,10,`SUM(${L}${r0+2}:${L}${r0+4})`)}
+  a.mset(rt+1,1,7,'Promedio de trips por flor',5);a.set(rt+1,8,gs/15,11,`H${rt}/15`);
+  a.mset(rt+3,1,2,'Observaciones',5);a.mset(rt+3,3,last,m.obs||'',12);a.ht(rt+3,45);
+  a.pane=[2,H];
+  const b=SB('Resumen');b.cols=[[1,1,36],[2,2,18],[3,3,10],[4,4,12],[5,5,12],[6,8,11]];
+  ['Plaga o enfermedad','Grupo','Aplica','Incidencias','% incidencia','Fijo','Variable','Perimetral'].forEach((h,j)=>b.set(1,j+1,h,9));
+  P.forEach((p,i)=>{const r=i+2;const ap=aplica(m,p);const v=ap?(cn.tot[p.id]||0):0;const q=ap?(cn.pt[p.id]||{F:0,V:0,P:0}):{F:0,V:0,P:0};
+    b.set(r,1,p.n,12);b.set(r,2,GR[p.g],12);b.set(r,3,ap?'Sí':'No',8);b.set(r,4,v,8);b.set(r,5,N?v/N:0,7);b.set(r,6,q.F||0,8);b.set(r,7,q.V||0,8);b.set(r,8,q.P||0,8)});
+  const d=SB('Datos');d.cols=[[1,1,11],[2,3,14],[4,4,8],[5,5,11],[6,6,36],[7,7,18],[8,8,11]];
+  ['Fecha','Pante','Etapa','Planta','Punto','Plaga','Grupo','Incidencia'].forEach((h,j)=>d.set(1,j+1,h,9));
+  let r=2;for(let i=1;i<=N;i++){const arr=m.plantas[i]||[];for(const p of P){const v=arr.includes(p.id)&&aplica(m,p)?1:0;[m.fecha,m.pante,m.etapa,i,PT[punto(i)],p.n,GR[p.g],v].forEach((x,j)=>d.set(r,j+1,x));r++}}
+  const f=SB('Fotos');f.cols=[[1,1,40],[2,2,9],[3,3,34],[4,4,40],[5,5,8]];
+  ['Archivo','Planta','Plaga','Nota','Hora'].forEach((h,j)=>f.set(1,j+1,h,9));
+  m.fotos.forEach((x,i)=>{[fotoNames[i]||'',x.planta||'General',x.plaga?plagaN(x.plaga):'',x.nota,x.t].forEach((v,j)=>f.set(i+2,j+1,v,12))});
+  return xlsx([a,b,d,f]);
+}
+
+/* ---------- informe y JSON ---------- */
+function datosJSON(m){const cn=conteo(m);const P=activas();return {formato:'BPA18-monitoreo',version:1,empresa:S.cfg.empresa,producto:S.cfg.producto,fecha:m.fecha,pante:m.pante,etapa:m.etapa,plantas_monitoreadas:m.n,hora_inicio:m.hi,hora_fin:m.hf,clima:m.clima,realizado_por:m.realizado,supervisor:m.supervisor,observaciones:m.obs,
+  resumen:P.map(p=>{const ap=aplica(m,p);const v=ap?(cn.tot[p.id]||0):0;const q=ap?(cn.pt[p.id]||{F:0,V:0,P:0}):{F:0,V:0,P:0};return {plaga:p.n,grupo:GR[p.g],aplica:ap,incidencias:v,porcentaje:pct(v,m.n),fijo:q.F||0,variable:q.V||0,perimetral:q.P||0}}),
+  plantas:Array.from({length:m.n},(_,j)=>({planta:j+1,punto:PT[punto(j+1)],plagas:(m.plantas[j+1]||[]).map(plagaN)})),
+  trips:etapa(m).trips?m.trips.map((r,k)=>({planta:k+1,arriba:+r[0]||0,medio:+r[1]||0,abajo:+r[2]||0})):[],
+  fotos:m.fotos.map(f=>({planta:f.planta||null,plaga:f.plaga?plagaN(f.plaga):'',nota:f.nota,hora:f.t}))}}
+function informe(m,src){
+  const cn=conteo(m);const P=activas().filter(p=>aplica(m,p)).sort((a,b)=>(cn.tot[b.id]||0)-(cn.tot[a.id]||0));const tt=tripsTot(m);
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe pante ${esc(m.pante)} ${esc(fF(m.fecha))}</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#1d171c;max-width:900px;margin:0 auto;padding:24px}h1{color:#4b1d47;margin:0}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #ccc;padding:5px 8px;text-align:left}td.n,th.n{text-align:right}th{background:#eee}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}figure{margin:0;border:1px solid #ccc;border-radius:8px;overflow:hidden;break-inside:avoid}figure img{width:100%;display:block}figcaption{padding:6px 8px;font-size:13px}@media print{body{padding:0}}</style></head><body>
+  <h1>Monitoreo de plagas y enfermedades</h1><p>${esc(S.cfg.empresa)} · ${esc(S.cfg.producto)} · Registro BPA 18</p>
+  <table><tr><th>Pante</th><td>${esc(m.pante)}</td><th>Fecha</th><td>${esc(fF(m.fecha))}</td></tr><tr><th>Etapa</th><td>${esc(m.etapa)}</td><th>Plantas</th><td>${m.n}</td></tr><tr><th>Hora</th><td>${esc(m.hi)} – ${esc(m.hf)}</td><th>Clima</th><td>${esc(m.clima)}</td></tr><tr><th>Realizado por</th><td>${esc(m.realizado)}</td><th>Supervisor</th><td>${esc(m.supervisor)}</td></tr></table>
+  <h2>Incidencia (${cn.con} de ${m.n} plantas con alguna plaga, ${pct(cn.con,m.n)}%)</h2>
+  <table><tr><th>Plaga o enfermedad</th><th class="n">Plantas</th><th class="n">%</th><th class="n">Fijo</th><th class="n">Variable</th><th class="n">Perimetral</th></tr>${P.map(p=>{const v=cn.tot[p.id]||0;const q=cn.pt[p.id]||{F:0,V:0,P:0};return `<tr><td>${esc(p.n)}</td><td class="n">${v}</td><td class="n">${pct(v,m.n)}%</td><td class="n">${q.F}</td><td class="n">${q.V}</td><td class="n">${q.P}</td></tr>`}).join('')}</table>
+  ${etapa(m).trips?`<h2>Trips por flor (total ${tt}, promedio ${(tt/15).toFixed(2)})</h2><table><tr><th>Estrato</th>${[1,2,3,4,5].map(k=>`<th class="n">Planta ${k}</th>`).join('')}</tr>${ESTR.map((e,j)=>`<tr><td>${e}</td>${m.trips.map(r=>`<td class="n">${+r[j]||0}</td>`).join('')}</tr>`).join('')}</table>`:''}
+  ${m.obs?`<h2>Observaciones</h2><p>${esc(m.obs)}</p>`:''}
+  ${m.fotos.length?`<h2>Registro fotográfico</h2><div class="g">${m.fotos.map((f,i)=>src[i]?`<figure><img src="${src[i]}" alt=""><figcaption><b>${f.planta?'Planta '+esc(f.planta)+' ('+PT[punto(+f.planta)]+')':'General'}</b>${f.plaga?' · '+esc(plagaN(f.plaga)):''} · ${esc(f.t)}${f.nota?'<br>'+esc(f.nota):''}</figcaption></figure>`:'').join('')}</div>`:''}
+  </body></html>`;
+}
+
+/* ---------- guardar / compartir ---------- */
+let dlP=null;
+function getDL(){if(!dlP)dlP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}})();return dlP}
+async function guardar(name,blob){
+  const dl=await getDL();
+  if(dl){try{await dl.save({filename:name,data:blob});toast('Archivo listo: '+name)}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable')toast('Esta app no puede guardar archivos; abra la página en el navegador.');else toast('No se pudo guardar ('+((e&&e.code)||'error')+')')}return}
+  try{const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);
+}
+const b64=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(b)});
+async function exportar(k,m){
+  try{
+  if(k==='csv'){const rows=[['fecha','pante','etapa','plantas','plaga','grupo','aplica','incidencias','porcentaje','fijo','variable','perimetral','trips_total','trips_por_flor','realizado_por','supervisor']];
+    for(const x of S.mons.filter(x=>!x.ejemplo)){const cn=conteo(x);const tt=etapa(x).trips?tripsTot(x):0;for(const p of activas()){const ap=aplica(x,p);const v=ap?(cn.tot[p.id]||0):0;const q=ap?(cn.pt[p.id]||{F:0,V:0,P:0}):{F:0,V:0,P:0};rows.push([x.fecha,x.pante,x.etapa,x.n,p.n,GR[p.g],ap?'si':'no',v,pct(v,x.n),q.F||0,q.V||0,q.P||0,tt,(tt/15).toFixed(2),x.realizado,x.supervisor])}}
+    if(rows.length<2)return toast('No hay monitoreos (fuera del ejemplo) para exportar');
+    const csv='﻿'+rows.map(r=>r.map(v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+    return guardar('Monitoreos_todos_'+hoy()+'.csv',new Blob([csv],{type:'text/csv'}))}
+  if(k==='backup')return guardar('Respaldo_monitoreos_'+hoy()+'.json',new Blob([JSON.stringify({app:'mpe',v:1,cfg:S.cfg,mons:S.mons},null,1)],{type:'application/json'}));
+  if(!m)return;
+  const base='Monitoreo_P'+safe(m.pante)+'_'+m.fecha;
+  const names=m.fotos.map((f,i)=>'fotos/'+base+'_'+(f.planta?'pl'+f.planta:'general')+(f.plaga?'_'+safe(plagaN(f.plaga)):'')+'_'+(i+1)+'.jpg');
+  if(k==='xlsx')return guardar(base+'.xlsx',libro(m,names));
+  if(k==='json')return guardar(base+'.json',new Blob([JSON.stringify(datosJSON(m),null,1)],{type:'application/json'}));
+  toast('Preparando archivo…');
+  const blobs=await Promise.all(m.fotos.map(f=>getF(f.id)));
+  if(k==='html'){const src=await Promise.all(blobs.map(b=>b?b64(b):''));return guardar(base+'_informe.html',new Blob([informe(m,src)],{type:'text/html'}))}
+  if(k==='zip'){const files=[{name:base+'.xlsx',data:new Uint8Array(await libro(m,names).arrayBuffer())},{name:base+'.json',data:JSON.stringify(datosJSON(m),null,1)},{name:base+'_informe.html',data:informe(m,names.map((n,i)=>blobs[i]?n:''))}];
+    for(let i=0;i<blobs.length;i++)if(blobs[i])files.push({name:names[i],data:new Uint8Array(await blobs[i].arrayBuffer())});
+    return guardar(base+'.zip',zip(files))}
+  }catch(e){toast('Error al exportar: '+(e&&e.message||e))}
+}
+
+if(!S.mons.some(m=>m.id===S.cur)&&S.view==='mon')S.view='inicio';
+render();
+try{if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
