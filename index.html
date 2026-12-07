@@ -139,19 +139,28 @@ const PT={F:'Fijo',V:'Variable',P:'Perimetral'};
 const punto=i=>{if(i<=40){const k=(i-1)%4;return k===0?'F':k===3?'P':'V'}return (i-41)%3===0?'F':'V'};
 const DEF=[['Agalla de corona','enf'],['Alga anaranjada','enf'],['Antracnosis','enf'],['Fusarium','enf'],['Roya','enf'],['Botritis (planta-flor-fruto)','enf'],['Mildiu velloso (Peronospora hojas)','enf'],['Mildiu velloso (Peronospora frutos)','enf',1],['Tizón del estambre','enf',1],['Hongo café','enf'],['Celda blanca','fruta',1],['Fruta barbuda','fruta',1],['Fruta bicolor','fruta',1],['Malformada','fruta',1],['Araña de dos puntos','ins'],['Ácaro blanco','ins'],['Trips (envés de la hoja)','ins'],['Pulgón','ins'],['Mosca del vinagre','ins',1],['Gusano','ins'],['Mosca blanca','ins'],['Chinche','ins'],['Escarabajo','ins'],['Barrenador de la corona','ins'],['Barrenador del tallo','ins'],['Gallina ciega','ins']];
 const ESTR=['Arriba','Medio','Abajo'];
+const ETAPAS=()=>[['Crecimiento de la Planta',0],['Inicio de Brotación',0],['Alargamiento Lateral',0],['Inicio de Botón',0],['Floración y Cuajado',1],['Floración y Cosecha',1],['Cosecha',1]].map(([n,f])=>({n,fruta:!!f,trips:!!f}));
+const CFGV=2;
 
 function seed(){
-  const cfg={empresa:'Sociedad Productiva, S.A.',producto:'Mora Tupi',frecuencia:'Diario',realizado:'',supervisor:'',
+  const cfg={empresa:'Berry Natural S.A',producto:'Mora Tupi',frecuencia:'Semanal',realizado:'',supervisor:'',
     plagas:DEF.map((d,i)=>({id:'p'+p2(i+1),n:d[0],g:d[1],f:!!d[2],off:false})),
-    etapas:[{n:'Crecimiento',fruta:false,trips:false},{n:'Floración',fruta:true,trips:true},{n:'Fructificación',fruta:true,trips:true},{n:'Cosecha',fruta:true,trips:true}]};
+    etapas:ETAPAS()};
   const pl={};const mk=(ids,ps)=>ps.forEach(i=>{(pl[i]??=[]).push(...ids)});
   mk(['p15'],[3,7,8,15,22]);mk(['p06'],[5,18]);mk(['p17'],[7,11,19,23]);mk(['p11'],[14]);
-  const ex={id:uid(),ejemplo:true,fecha:hoy(),pante:'Ejemplo 12',etapa:'Floración',n:50,clima:'Soleado',realizado:'',supervisor:'',hi:'07:15',hf:'',plantas:pl,rev:Array.from({length:24},(_,i)=>i+1),trips:[[3,1,0],[2,2,1],[0,1,0],[4,2,1],[1,0,0]],fotos:[],obs:'Monitoreo de ejemplo: puede borrarlo desde Resumen.',cerrado:false};
-  return {cfg,mons:[ex],view:'inicio',cur:null,tab:'plantas',pl:25};
+  const ex={id:uid(),ejemplo:true,fecha:hoy(),pante:'Ejemplo 12',etapa:'Floración y Cuajado',n:50,clima:'Soleado',realizado:'',supervisor:'',hi:'07:15',hf:'',plantas:pl,rev:Array.from({length:24},(_,i)=>i+1),trips:[[3,1,0],[2,2,1],[0,1,0],[4,2,1],[1,0,0]],fotos:[],obs:'Monitoreo de ejemplo: puede borrarlo desde Resumen.',cerrado:false};
+  return {cfgv:CFGV,cfg,mons:[ex],view:'inicio',cur:null,tab:'plantas',pl:25};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!S.cfg||!Array.isArray(S.mons))S=null}catch(e){S=null}
 if(!S)S=seed();
+if((S.cfgv||1)<2){const c=S.cfg;
+  if(/^Sociedad Productiva/i.test(c.empresa||''))c.empresa='Berry Natural S.A';
+  if(!c.frecuencia||c.frecuencia==='Diario')c.frecuencia='Semanal';
+  const nuevas=ETAPAS();const viejas=(c.etapas||[]).filter(e=>!nuevas.some(x=>x.n===e.n)&&!['Crecimiento','Floración','Fructificación','Cosecha'].includes(e.n));
+  c.etapas=[...nuevas,...viejas];
+  S.mons.forEach(m=>{if(m.ejemplo&&m.etapa==='Floración')m.etapa='Floración y Cuajado'});
+  S.cfgv=2;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let storeOk=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){if(storeOk)toast('No se pudo guardar en este teléfono. Exporte sus datos.');storeOk=false}};
 let tt;
@@ -203,7 +212,7 @@ function vNuevo(){
   return top('Nuevo monitoreo','Datos del encabezado','go-inicio')+`<main class="wrap"><form id="fNuevo">
   <div class="row"><div><label class="f" for="nFecha">Fecha</label><input class="i" type="date" id="nFecha" value="${hoy()}" required></div>
   <div><label class="f" for="nPante">Pante</label><input class="i" id="nPante" list="dlPantes" required autocomplete="off" placeholder="Número o nombre"><datalist id="dlPantes">${pantes.map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div></div>
-  <label class="f" for="nEtapa">Etapa</label><select class="i" id="nEtapa">${c.etapas.map((e,i)=>`<option value="${i}" ${i===1?'selected':''}>${esc(e.n)}${e.fruta?'':' (sin fruta ni trips)'}</option>`).join('')}</select>
+  <label class="f" for="nEtapa">Etapa</label><select class="i" id="nEtapa">${c.etapas.map((e,i)=>`<option value="${i}" ${i===(S.lastEt??0)?'selected':''}>${esc(e.n)}${e.fruta?'':' (sin fruta ni trips)'}</option>`).join('')}</select>
   <label class="f">Plantas a monitorear</label>
   <div class="seg"><label><input type="radio" name="nN" value="50" checked><span>50 plantas</span></label><label><input type="radio" name="nN" value="35"><span>35 plantas</span></label></div>
   <label class="f" for="nClima">Clima</label><select class="i" id="nClima">${['Soleado','Parcialmente nublado','Nublado','Lluvioso'].map(x=>`<option>${x}</option>`).join('')}</select>
@@ -352,7 +361,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.tr)render()});
 document.addEventListener('submit',e=>{
   if(e.target.id!=='fNuevo')return;e.preventDefault();
-  const et=S.cfg.etapas[+$('#nEtapa').value]||{n:''};
+  const et=S.cfg.etapas[+$('#nEtapa').value]||{n:''};S.lastEt=+$('#nEtapa').value;
   const m={id:uid(),fecha:$('#nFecha').value||hoy(),pante:$('#nPante').value.trim(),etapa:et.n,n:+document.querySelector('[name=nN]:checked').value,clima:$('#nClima').value,realizado:$('#nReal').value.trim(),supervisor:$('#nSup').value.trim(),hi:ahora(),hf:'',plantas:{},rev:[],trips:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fotos:[],obs:'',cerrado:false};
   if(m.realizado)S.cfg.realizado=m.realizado;if(m.supervisor)S.cfg.supervisor=m.supervisor;
   S.mons.push(m);S.cur=m.id;S.view='mon';S.tab='plantas';S.pl=1;save();render();
