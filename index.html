@@ -70,12 +70,14 @@ button,select,input,textarea{font:inherit;color:inherit}
 .lg-f .btn.pri{width:100%;min-height:52px;margin-top:4px;font-size:18px;border-radius:12px}
 .lg-pie{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .lg-pie svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:currentColor;fill:none;stroke-width:1.7}
+.lg-ins{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;min-height:46px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mora2);font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}.lg-ins[hidden]{display:none}
 .lg-firma{margin-top:22px;color:var(--mut);font-size:13px;text-align:center}
 @media(max-width:860px){.lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-art{min-height:200px;padding:22px 20px;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1px,transparent 1px 34px),radial-gradient(120% 90% at 20% 10%,#6a2b64 0%,#4b1d47 45%,#2f1030 100%)}.lg-art .a-pc{display:none}.lg-art .a-mov{display:block;left:auto;right:-6px;width:46%;top:6px;height:calc(100% - 6px)}.lg-art .tx{max-width:58%}.lg-art h2{font-size:27px;margin:0}.lg-art .k{font-size:11px;margin-bottom:6px}.lg-logo img{height:42px}.lg-art p,.lg-art .ln{display:none}.lg-f{justify-content:flex-start;padding:28px 20px 32px}.lg-logo{margin-bottom:18px}}
 .btn.pri{background:var(--leaf);border-color:var(--leaf);color:var(--bg)}
 .btn.mor{background:var(--mora);border-color:var(--mora);color:#fff}
 .btn.dan{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
 .btn.full{width:100%}
+[data-instalar][hidden]{display:none!important}
 .btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1 1 140px}
@@ -171,6 +173,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:44px;
 <input type="file" id="impIn" class="hid" accept=".json,application/json" tabindex="-1" aria-hidden="true">
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
+<script src="instalar.js"></script>
 <script>
 {
 const KEY='mpe.v1';
@@ -293,6 +296,7 @@ function vInicio(){
   ${vSync()}
   <button class="btn pri full" data-act="go-nuevo" style="font-size:19px;min-height:56px">+ Nuevo monitoreo de pante</button>
   <button class="btn full" data-act="go-apl" style="margin-top:10px;color:var(--leaf)">${SPR}<span style="color:var(--ink)">Aplicaciones de productos</span></button>
+  <button class="btn full" data-instalar style="margin-top:10px;color:var(--mora2)" ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Instalar en este teléfono</button>
   <h2>Monitoreos guardados</h2>
   ${ms.length?ms.map(m=>{const c=conteo(m);return `<button class="card mon" data-act="open" data-id="${esc(m.id)}">
     <h3>Pante ${esc(m.pante)}${m.ejemplo?'<span class="tag ab">Ejemplo</span>':''}${m.cerrado?'<span class="tag">Finalizado</span>':'<span class="tag ab">En curso</span>'}${tagEnvio(m)}</h3>
@@ -426,6 +430,7 @@ function vIngreso(){
   <label class="f" for="lgP">Contraseña</label><div class="fi">${ICO.l}<input class="i pw" type="password" id="lgP" autocomplete="current-password" required><button type="button" class="ojo" data-act="ver-pw" aria-label="Mostrar contraseña">Mostrar</button></div>
   <button class="btn pri" type="submit" style="margin-top:22px">Ingresar</button></form>
   <div class="lg-pie">${ICO.i}<span>El usuario y la contraseña los entrega el administrador del monitoreo. Sin ingresar puede seguir registrando; los datos se envían al ingresar.</span></div>
+  <button type="button" class="lg-ins" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Instalar la app</button>
   <p class="lg-firma">Berry Natural, S.A. · ${new Date().getFullYear()}</p></div></section></main>`;
 }
 function vServidor(){

@@ -141,6 +141,7 @@ h2.hh{display:flex;align-items:center;gap:8px;margin-top:30px}
 .lg-f .btn.pri{width:100%;min-height:52px;margin-top:4px;font-size:18px;border-radius:12px}
 .lg-pie{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:flex-start}
 .lg-pie svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:currentColor;fill:none;stroke-width:1.7}
+.lg-ins{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;min-height:46px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mora2);font:600 15px Barlow,sans-serif;cursor:pointer}.lg-ins[hidden]{display:none}
 .lg-firma{margin-top:22px;color:var(--mut);font-size:13px;text-align:center}
 @media(max-width:860px){.lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-art{min-height:200px;padding:22px 20px;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1px,transparent 1px 34px),radial-gradient(120% 90% at 20% 10%,#6a2b64 0%,#4b1d47 45%,#2f1030 100%)}.lg-art .a-pc{display:none}.lg-art .a-mov{display:block;left:auto;right:-6px;width:46%;top:6px;height:calc(100% - 6px)}.lg-art .tx{max-width:58%}.lg-art h2{font-size:27px;margin:0}.lg-art .k{font-size:11px;margin-bottom:6px}.lg-logo img{height:42px}.lg-art p,.lg-art .ln{display:none}.lg-f{justify-content:flex-start;padding:28px 20px 32px}.lg-logo{margin-bottom:18px}}
 label.f{display:block;font-weight:600;font-size:14px;color:var(--mut);margin:14px 0 4px}
@@ -192,6 +193,7 @@ input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10
 <div id="app"><p style="padding:16px">Cargando tablero…</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../config.js"></script>
+<script src="../instalar.js"></script>
 <script src="../geo.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script src="xlsx.js"></script>
@@ -274,7 +276,7 @@ const un=k=>esTrips(k)?'':'%';
 
 /* ---------- vistas ---------- */
 function header(){
-  return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
+  return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}>Instalar</button><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
 }
 const ICO={u:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   l:'<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
@@ -309,6 +311,7 @@ function vLogin(msg){
   <p class="err" id="lgE" role="alert">${esc(msg||'')}</p>
   <button class="btn pri" type="submit">Ingresar</button></form>
   <div class="lg-pie">${ICO.i}<span>El usuario y la contraseña los entrega el administrador del monitoreo.</span></div>
+  <button type="button" class="lg-ins" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Instalar el tablero</button>
   <p class="lg-firma">Berry Natural, S.A. · ${new Date().getFullYear()}</p></div></section></main>`;
 }
 function chips(keys){
