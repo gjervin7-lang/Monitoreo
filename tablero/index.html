@@ -112,8 +112,33 @@ h2.hh{display:flex;align-items:center;gap:8px;margin-top:30px}
 .btn.mor{background:var(--mora);border-color:var(--mora);color:#fff}
 .btn.dan{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
 .btn:disabled{opacity:.6}
-.login{max-width:420px;margin:8vh auto;padding:0 16px}
-.login .card{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}
+.lg{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.lg-art{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,#6a2b64 0%,#4b1d47 45%,#2f1030 100%);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+.lg-art svg{position:absolute;inset:0;width:100%;height:100%}.lg-art .a-mov{display:none}
+.lg-art .tx{position:relative;max-width:420px}
+.lg-art .k{font:600 13px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin:0 0 10px}
+.lg-art h2{font:700 clamp(30px,3.4vw,44px)/1.05 "Barlow Semi Condensed",sans-serif;margin:0 0 12px}
+.lg-art p{margin:0;opacity:.8;font-size:16px}
+.lg-art .ln{display:flex;gap:18px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:14px;opacity:.85}
+.lg-art .ln b{display:block;font:700 22px "Barlow Semi Condensed",sans-serif}
+.lg-f{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:40px 24px}
+.lg-f .bx{width:100%;max-width:380px}
+.lg-logo{display:inline-block;background:#fff;border-radius:12px;padding:6px 10px;margin:0 0 26px}
+.lg-logo img{height:52px;display:block}
+.lg-f h1{font:700 32px/1.1 "Barlow Semi Condensed",sans-serif;margin:0 0 4px}
+.lg-f .lead{color:var(--mut);margin:0 0 26px}
+.fi{position:relative}
+.fi svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:1.7;pointer-events:none}
+.fi .i{padding-left:44px;transition:border-color .15s,box-shadow .15s}
+.fi .i:focus{outline:none;border-color:var(--mora2);box-shadow:0 0 0 3px color-mix(in srgb,var(--mora2) 22%,transparent)}
+.fi .ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;border-radius:8px;cursor:pointer;font:600 13px Barlow,sans-serif}
+.fi .ojo:hover{color:var(--ink)}
+.fi .i.pw{padding-right:76px}
+.lg-f .btn.pri{width:100%;min-height:52px;margin-top:4px;font-size:18px;border-radius:12px}
+.lg-pie{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:flex-start}
+.lg-pie svg{flex:none;width:18px;height:18px;margin-top:2px;stroke:currentColor;fill:none;stroke-width:1.7}
+.lg-firma{margin-top:22px;color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:860px){.lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-art{min-height:200px;padding:22px 20px;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1px,transparent 1px 34px),radial-gradient(120% 90% at 20% 10%,#6a2b64 0%,#4b1d47 45%,#2f1030 100%)}.lg-art .a-pc{display:none}.lg-art .a-mov{display:block;left:auto;right:-6px;width:46%;top:6px;height:calc(100% - 6px)}.lg-art .tx{max-width:58%}.lg-art h2{font-size:27px;margin:0}.lg-art .k{font-size:11px;margin-bottom:6px}.lg-logo img{height:42px}.lg-art p,.lg-art .ln{display:none}.lg-f{justify-content:flex-start;padding:28px 20px 32px}.lg-logo{margin-bottom:18px}}
 label.f{display:block;font-weight:600;font-size:14px;color:var(--mut);margin:14px 0 4px}
 input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
 .err{color:var(--red);font-weight:600;min-height:1.5em;margin:10px 0 0}
@@ -247,14 +272,40 @@ const un=k=>esTrips(k)?'':'%';
 function header(){
   return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
 }
+const ICO={u:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  l:'<svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+  s:'<svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+  i:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>'};
+/* ilustración de la pantalla de acceso: surcos, hojas y una mora en trazo fino */
+function arteLogin(){
+  const surcos=Array.from({length:14},(_,i)=>`<path d="M${-200+i*90} 900 C ${-60+i*90} 600, ${40+i*90} 420, ${260+i*90} -40"/>`).join('');
+  /* mora: drupas en filas escalonadas, con brillo */
+  const filas=[3,4,5,4,5,4,3,2];let dr='';filas.forEach((n,y)=>{for(let k=0;k<n;k++){const x=(k-(n-1)/2)*19,yy=y*16.5;dr+=`<circle cx="${x}" cy="${yy}" r="11" fill="url(#gd)"/><circle cx="${x-3.5}" cy="${yy-4}" r="2.6" fill="#fff" fill-opacity=".55" stroke="none"/>`}});
+  const hoja=(t)=>`<g transform="${t}"><path d="M0 0 C 30 -40, 95 -48, 150 -6 C 98 34, 34 34, 0 0 Z" fill="#fff" fill-opacity=".04"/><path d="M0 0 L 140 -6"/>${[30,58,86,112].map(x=>`<path d="M${x} -2 Q ${x+10} -16 ${x+18} -27 M${x} -2 Q ${x+9} 8 ${x+15} 19"/>`).join('')}</g>`;
+  const cont=`<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" stroke-opacity=".55">
+    <path d="M640 40 C 540 110, 480 170, 440 250 C 410 310, 400 352, 400 392" stroke-opacity=".5"/>
+    <path d="M478 196 C 470 214 466 228 468 240" stroke-opacity=".4"/>
+    ${hoja('translate(470 160) rotate(-150)')}${hoja('translate(432 245) rotate(-20) scale(.85)')}${hoja('translate(560 90) rotate(-80) scale(.7)')}
+    <g transform="translate(400 400)"><path d="M0 -6 C -8 -12 -20 -12 -28 -4 M0 -6 C 8 -12 20 -12 28 -4 M0 -6 C -4 -16 -12 -22 -20 -24 M0 -6 C 4 -16 12 -22 20 -24" stroke-opacity=".75"/>
+      <g transform="translate(0 12)" stroke-opacity=".7" stroke-width="1.3">${dr}</g></g>
+    <g fill="#fff" stroke="none" fill-opacity=".5"><circle cx="150" cy="120" r="1.6"/><circle cx="230" cy="70" r="1.1"/><circle cx="300" cy="210" r="1.3"/><circle cx="90" cy="300" r="1"/><circle cx="540" cy="520" r="1.4"/></g></g>`;
+  const def=`<defs><radialGradient id="gd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b46aa9" stop-opacity=".55"/><stop offset="1" stop-color="#2a0d28" stop-opacity=".35"/></radialGradient></defs>`;
+  return `<svg class="a-pc" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${def}<g fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.2">${surcos}</g>${cont}</svg>
+  <svg class="a-mov" viewBox="330 40 300 520" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${def}${cont}</svg>`;
+}
 function vLogin(msg){
-  return `<main class="login"><img src="../logo.png" alt="Berry Natural" style="height:64px;display:block;margin:0 0 8px"><h1 style="color:var(--mora2)">Tablero MIP</h1><p class="sub">Berry Natural, S.A. · Finca El Porvenir · Barberena, Santa Rosa</p>
-  <form class="card" id="fLogin"><label class="f" for="lgU" style="margin-top:0">Usuario</label><input class="i" id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-  <label class="f" for="lgP">Contraseña</label><input class="i" type="password" id="lgP" autocomplete="current-password" required>
-  ${window.MIP_SERVIDOR?'':`<label class="f" for="lgS">Dirección del servidor</label><input class="i" id="lgS" value="${esc(T.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" spellcheck="false" required>`}
+  return `<main class="lg"><section class="lg-art">${arteLogin()}
+    <div class="tx"><p class="k">Berry Natural, S.A.</p><h2>Monitoreo integrado de plagas</h2><p>Finca El Porvenir · Barberena, Santa Rosa</p>
+    <div class="ln"><div><b>Mora Tupi</b>cultivo</div>${Object.keys(window.GEO||{}).length?`<div><b>${Object.keys(window.GEO).length}</b>pantes</div>`:""}<div><b>Semanal</b>monitoreo</div></div></div></section>
+  <section class="lg-f"><div class="bx"><span class="lg-logo"><img src="../logo.png" alt="Berry Natural"></span>
+  <h1>Tablero MIP</h1><p class="lead">Ingrese con su usuario.</p>
+  <form id="fLogin"><label class="f" for="lgU" style="margin-top:0">Usuario</label><div class="fi">${ICO.u}<input class="i" id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+  <label class="f" for="lgP">Contraseña</label><div class="fi">${ICO.l}<input class="i pw" type="password" id="lgP" autocomplete="current-password" required><button type="button" class="ojo" data-act="ver-pw" aria-label="Mostrar contraseña">Mostrar</button></div>
+  ${window.MIP_SERVIDOR?'':`<label class="f" for="lgS">Dirección del servidor</label><div class="fi">${ICO.s}<input class="i" id="lgS" value="${esc(T.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" spellcheck="false" required></div>`}
   <p class="err" id="lgE" role="alert">${esc(msg||'')}</p>
-  <button class="btn pri" type="submit" style="width:100%;margin-top:6px">Ingresar</button></form>
-  <p class="sub" style="margin-top:12px;font-size:14px">El usuario y la contraseña los entrega el administrador del monitoreo.</p></main>`;
+  <button class="btn pri" type="submit">Ingresar</button></form>
+  <div class="lg-pie">${ICO.i}<span>El usuario y la contraseña los entrega el administrador del monitoreo.</span></div>
+  <p class="lg-firma">Berry Natural, S.A. · ${new Date().getFullYear()}</p></div></section></main>`;
 }
 function chips(keys){
   return `<div class="chips" role="group" aria-label="Plaga o enfermedad" style="margin-bottom:12px">${keys.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===V.pk}">${esc(plagaN(k))}</button>`).join('')}</div>`;
@@ -528,6 +579,7 @@ document.addEventListener('click',async e=>{
   const sw=e.target.closest('[data-wi]');if(sw&&!sw.disabled){const i=+sw.dataset.wi;if(i>=0&&i<X.weeks.length){V.wi=i;V.edit=null;render()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const p=panteHash();
   if(a==='finca'){location.hash=''}
+  else if(a==='ver-pw'){const i=$('#lgP');const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Ocultar':'Mostrar';b.setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')}
   else if(a==='salir'){T.token='';saveT();D=null;X=null;render()}
   else if(a==='recargar'){b.disabled=true;await cargar();toast('Datos actualizados')}
   else if(a==='mip'){if(T.rol==='admin')excelMIP()}
