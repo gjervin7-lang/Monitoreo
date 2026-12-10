@@ -113,6 +113,34 @@ label.f{display:block;font-weight:600;font-size:14px;color:var(--mut);margin:14p
 input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
 .err{color:var(--red);font-weight:600;min-height:1.5em;margin:10px 0 0}
 .spr{width:22px;height:22px;flex:none;color:var(--leaf)}
+.segw{display:flex;align-items:stretch;gap:6px;margin:4px 0 14px}
+.segw .sa{flex:none;width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;font-size:22px;cursor:pointer}
+.segw .sa:disabled{opacity:.35;cursor:default}
+.sl{display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth;padding:2px;flex:1;scrollbar-width:thin}
+.sb{flex:none;min-width:62px;min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;line-height:1.1;padding:4px 8px;font:700 16px "Barlow Semi Condensed",sans-serif}
+.sb small{display:block;font:500 12px Barlow,sans-serif;color:var(--mut)}
+.sb.on{background:var(--mora);border-color:var(--mora);color:#fff}
+.sb.on small{color:#fff;opacity:.85}
+.sb.nd{opacity:.45}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column}
+.pc.sin{opacity:.75}
+.pc h3{font:700 24px/1.1 "Barlow Semi Condensed",sans-serif;margin:0}
+.pc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+.pc .hd span{color:var(--mut);font-size:14px}
+.pc dl{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr);gap:4px 12px;margin:0 0 12px;font-size:15px}
+.pc dt{color:var(--mut);font-size:14px}
+.pc dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.pc .inc{display:flex;justify-content:space-between;gap:8px}
+.pc .inc b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .btn{margin-top:auto}
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.hm button{border:1px solid var(--line);background:#2a3423;border-radius:12px;padding:0;cursor:pointer;overflow:hidden;color:#fff;text-align:left}
+.hm button[aria-pressed=true]{outline:3px solid var(--mora2);outline-offset:1px}
+.hm img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.hm span{display:block;padding:5px 8px;background:var(--card);color:var(--ink);font-size:14px}
+.hm span b{font-family:"Barlow Semi Condensed",sans-serif}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:2000;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .ptl{background:none;border:0;box-shadow:none;color:#fff;font:700 14px "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 3px #000,0 0 2px #000;text-align:center;line-height:1.1;padding:0}
@@ -223,38 +251,58 @@ function vLogin(msg){
   <button class="btn pri" type="submit" style="width:100%;margin-top:6px">Ingresar</button></form>
   <p class="sub" style="margin-top:12px;font-size:14px">El usuario y la contraseña los entrega el administrador del monitoreo.</p></main>`;
 }
-function controles(keys){
-  const w=X.weeks[V.wi];
-  return `<div class="ctl"><div class="chips" role="group" aria-label="Plaga o enfermedad">${keys.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===V.pk}">${esc(plagaN(k))}</button>`).join('')}</div>
-  <div class="wk"><button class="play" id="play" aria-label="Reproducir semanas">▶</button><input type="range" id="wk" min="0" max="${X.weeks.length-1}" value="${V.wi}" aria-label="Semana"><output id="wko">Semana ${isoSem(w)}</output></div></div>`;
+function chips(keys){
+  return `<div class="chips" role="group" aria-label="Plaga o enfermedad" style="margin-bottom:12px">${keys.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===V.pk}">${esc(plagaN(k))}</button>`).join('')}</div>`;
+}
+function semanas(p){
+  const by=p?(X.byPW[p]||{}):null;
+  return `<div class="segw" role="group" aria-label="Semana"><button class="sa" data-wi="${V.wi-1}" ${V.wi?'':'disabled'} aria-label="Semana anterior">‹</button>
+  <div class="sl" id="sl">${X.weeks.map((w,i)=>{const hay=by?!!by[w]:listaPantes().some(q=>(X.byPW[q]||{})[w]);return `<button class="sb${i===V.wi?' on':''}${hay?'':' nd'}" data-wi="${i}" aria-pressed="${i===V.wi}" title="Del ${fF(w)} al ${fF(masDias(w,6))}${hay?'':' · sin monitoreo'}">S${isoSem(w)}<small>${fF(w).slice(0,5)}</small></button>`}).join('')}</div>
+  <button class="sa" data-wi="${V.wi+1}" ${V.wi<X.weeks.length-1?'':'disabled'} aria-label="Semana siguiente">›</button></div>`;
+}
+/* datos de un pante en una semana, para las tarjetas y el PDF */
+function datosPante(p,w){
+  const m=(X.byPW[p]||{})[w];const ap=X.apl.filter(a=>a.pante===p&&a.wk===w).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!m)return {p,m:null,ap,inc:[],t:null,fotos:[]};
+  const r=X.inc[m.id]||{};const inc=Object.keys(r).filter(k=>r[k][0]>0).map(k=>({k,n:plagaN(k),c:r[k][0],v:Math.round(r[k][0]/m.n*100)})).sort((a,b)=>b.c-a.c);
+  return {p,m,ap,inc,t:tripsDe(m),fotos:X.fotos.filter(f=>f.pante===p&&f.wk===w)};
+}
+function tarjeta(d){
+  const {p,m,ap,inc,t}=d;
+  const apl=ap.length?ap.map(a=>`<div><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span> ${esc(a.producto)} <span class="dt">${fF(a.fecha).slice(0,5)}</span></div>`).join(''):'<span class="empty">Sin aplicaciones</span>';
+  if(!m)return `<article class="pc sin"><div class="hd"><h3>Pante ${esc(p)}</h3><span>Sin monitoreo esta semana</span></div><dl><dt>Aplicaciones de la semana</dt><dd>${apl}</dd></dl><button class="btn" data-p="${esc(p)}">Ver detalle del pante ›</button></article>`;
+  return `<article class="pc"><div class="hd"><h3>Pante ${esc(p)}</h3><span>Fecha de monitoreo: <b style="color:var(--ink)">${fF(m.fecha)}</b></span></div>
+  <dl><dt>Semana del pante</dt><dd>${m.semP!=null?m.semP:'—'}</dd>
+  <dt>Etapa</dt><dd>${esc(m.etapa)}</dd>
+  <dt>Plantas revisadas</dt><dd>${m.n} <span style="color:var(--mut);font-size:14px">· ${m.con} con alguna incidencia (${Math.round(m.con/m.n*100)}%)</span></dd>
+  <dt>Incidencias</dt><dd>${inc.length?inc.map(x=>`<div class="inc"><span><i class="sw" style="background:${rgb(color(x.k,x.v))}"></i>${esc(x.n)}</span><b>${x.v}%</b></div>`).join(''):'<span class="empty">Sin incidencias</span>'}</dd>
+  <dt>Trips por flor</dt><dd>${t?`<span class="sw" style="background:${rgb(color('trips',t.pg))}"></span><b>${t.pg}</b> <span style="color:var(--mut);font-size:14px">promedio de 15 flores</span>`:'<span class="empty">No aplica en esta etapa</span>'}</dd>
+  <dt>Aplicaciones de la semana</dt><dd>${apl}</dd>
+  <dt>Observaciones</dt><dd>${m.obs?esc(m.obs):'<span class="empty">Sin observaciones</span>'}</dd></dl>
+  <button class="btn mor" data-p="${esc(p)}">Ver detalle del pante ›</button></article>`;
 }
 function vFinca(){
   const w=X.weeks[V.wi];const ps=listaPantes();
   const msW=ps.map(p=>(X.byPW[p]||{})[w]).filter(Boolean);
   const msR=Object.values(X.byPW).flatMap(o=>Object.entries(o).filter(([k])=>k<=w&&k>masDias(w,-28)).map(e=>e[1]));
   const keys=destacadas(msR);if(!keys.includes(V.pk))V.pk=keys[0];const k=V.pk;
-  const filas=ps.map(p=>({p,m:(X.byPW[p]||{})[w]}));
-  const con=filas.filter(f=>f.m&&val(f.m,k)!=null).sort((a,b)=>val(b.m,k)-val(a.m,k));
-  const peor=con[0];
-  const ap=X.apl.filter(a=>a.wk===w).sort((a,b)=>a.fecha.localeCompare(b.fecha));
-  const cols=keys.slice(0,4);
+  const con=ps.map(p=>(X.byPW[p]||{})[w]).filter(m=>m&&val(m,k)!=null);
+  const ap=X.apl.filter(a=>a.wk===w);const admin=T.rol==='admin';
   return header()+`<main class="wrap">
-  <h1>${peor?`${esc(plagaN(k))}: el pante ${esc(peor.p)} tiene el valor más alto (${val(peor.m,k)}${esTrips(k)?' por flor':'%'})`:'Finca El Porvenir'}</h1>
-  <p class="sub">Semana ${isoSem(w)} · del ${fF(w)} al ${fF(masDias(w,6))} · ${msW.length} de ${ps.length} pantes monitoreados</p>
-  ${controles(keys)}
+  <h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1>
+  <p class="sub">Del ${fF(w)} al ${fF(masDias(w,6))} · ${msW.length} de ${ps.length} pantes monitoreados</p>
+  ${semanas(null)}
+  <div class="acts"><button class="btn mor" data-act="pdf" ${msW.length?'':'disabled'}>Descargar resumen en PDF</button>${admin?`<button class="btn" data-act="mip" ${msW.length?'':'disabled'}>Excel MIP de la semana ${isoSem(w)}</button>`:''}</div>
+  <h2>Mapa de la finca</h2>
+  ${chips(keys)}
   <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con los pantes coloreados por ${esc(plagaN(k))}"></div><div class="lbl">Finca El Porvenir<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div></div>
     <div class="leg">${stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}<div style="--c:#8a8f86">Sin monitoreo</div></div></div>
   <div><div class="kp"><div class="big"><b class="num">${msW.length}<span style="font-size:.45em;color:var(--mut)"> / ${ps.length}</span></b><span>pantes monitoreados esta semana</span></div>
-    <div class="m"><b class="num">${con.length?Math.round(con.reduce((a,f)=>a+val(f.m,k),0)/con.length)+(esTrips(k)?'':'%'):'—'}</b><span>${esTrips(k)?'trips por flor, promedio':'incidencia promedio'} de la finca</span></div>
+    <div class="m"><b class="num">${con.length?Math.round(con.reduce((a,m)=>a+val(m,k),0)/con.length)+(esTrips(k)?'':'%'):'—'}</b><span>${esc(plagaN(k))}: ${esTrips(k)?'promedio':'incidencia promedio'} de la finca</span></div>
     <div class="m"><b class="num">${new Set(ap.map(a=>a.id.split('~')[0])).size}</b><span>aplicaciones esta semana</span></div></div>
-    <h2 style="margin-top:4px;display:flex;gap:8px;align-items:center">${SPR}Aplicaciones de la semana</h2>
-    <ul class="apl">${ap.length?ap.map(a=>`<li><span>${esc(fF(a.fecha).slice(0,5))} · ${esc(a.pante)}</span><div><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span> ${esc(a.producto)}${a.dosis?' <span class="dt">'+esc(a.dosis)+'</span>':''}</div></li>`).join(''):'<li class="empty">Sin aplicaciones registradas esta semana.</li>'}</ul>
-    <h2>Formato MIP</h2><button class="btn mor" data-act="mip" ${msW.length?'':'disabled'}>Excel MIP de la semana ${isoSem(w)}</button>
-    <p class="sub" style="font-size:14px;margin-top:6px">Una hoja por pante monitoreado. En el formato MIP use “Importar desde la app”.</p></div></section>
-  <h2>Pantes en la semana ${isoSem(w)}</h2>
-  <div class="scroll"><table class="pt"><thead><tr><th>Pante</th><th class="n hide-s">Sem. del pante</th><th class="hide-s">Etapa</th><th class="n">Fecha</th>${cols.map(c=>`<th class="n">${esc(plagaN(c))}</th>`).join('')}<th class="n">${SPR}</th></tr></thead>
-  <tbody>${filas.map(({p,m})=>{const na=new Set(X.apl.filter(a=>a.pante===p&&a.wk===w).map(a=>a.id.split('~')[0])).size;return `<tr data-p="${esc(p)}"><td><button data-p="${esc(p)}">${esc(p)}</button></td><td class="n hide-s">${m&&m.semP!=null?m.semP:'—'}</td><td class="hide-s">${m?esc(m.etapa):'<span class="empty">Sin monitoreo</span>'}</td><td class="n">${m?esc(fF(m.fecha).slice(0,5)):'—'}</td>${cols.map(c=>{const v=val(m,c);return `<td class="n">${v==null?'—':`<span class="sw" style="background:${rgb(color(c,v))}"></span>${v}${un(c)}`}</td>`}).join('')}<td class="n">${na||''}</td></tr>`}).join('')}</tbody></table></div>
-  <p class="note">Toque un pante en el mapa o en la tabla para ver su mapa de calor, evolución, fotos y aplicaciones. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.</p>
+    <p class="sub" style="font-size:14px">También puede abrir un pante tocándolo en el mapa. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.</p></div></section>
+  <h2>Resumen por pante · semana ${isoSem(w)}</h2>
+  <div class="pcs">${ps.map(p=>datosPante(p,w)).sort((a,b)=>(!!b.m)-(!!a.m)).map(tarjeta).join('')}</div>
   </main>`;
 }
 function vPante(p){
@@ -271,7 +319,7 @@ function vPante(p){
   return header()+`<main class="wrap"><button class="back" data-act="finca">‹ Toda la finca</button>
   <h1>${esc(tit)}</h1>
   <p class="sub">Semana ${isoSem(w)}${m?` · monitoreo del ${fF(m.fecha)}${m.semP!=null?' · semana '+m.semP+' del pante':''} · ${esc(m.etapa)} · ${m.n} plantas en 5 focos${m.real?' · '+esc(m.real):''}`:` · del ${fF(w)} al ${fF(masDias(w,6))}`}</p>
-  ${controles(keys)}
+  ${semanas(p)}${chips(keys)}
   <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa del pante ${esc(p)} con mapa de calor de ${esc(plagaN(k))}"></div><div class="lbl">Pante ${esc(p)}<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div>
     <div class="mtool" id="mtool">${V.edit?'':admin&&GEO[p]?`<button class="btn" data-act="editar">${tieneFocos?'Editar focos':'Dibujar focos'}</button>`:''}${!V.edit&&!tieneFocos&&GEO[p]?`<div class="msg">${admin?'Dibuje los 5 focos para ver el mapa de calor.':'Los focos de este pante aún no están dibujados: se muestra el valor general.'}</div>`:''}</div></div>
     <div class="leg">${stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}</div></div>
@@ -279,10 +327,13 @@ function vPante(p){
     <div class="m"><b class="num ${dif>0?'up':dif<0?'down':''}">${dif==null?'—':(dif>0?'▲ +':dif<0?'▼ ':'')+dif+(esTrips(k)?'':' pts')}</b><span>vs. ${wp!=null?'semana '+isoSem(X.weeks[wp]):'monitoreo anterior'}</span></div>
     <div class="m"><b class="num">${m?m.n:'—'}</b><span>plantas monitoreadas</span></div></div>
     <h2 style="margin-top:4px;display:flex;gap:8px;align-items:center">${SPR}Aplicaciones de la semana</h2>
-    <ul class="apl">${ap.length?ap.map(a=>`<li><span>${esc(a.tipo)}</span><div>${esc(a.producto)}${a.dosis?' · '+esc(a.dosis):''} <span class="dt">${fF(a.fecha)}</span></div></li>`).join(''):'<li class="empty">Sin aplicaciones esta semana.</li>'}</ul></div></section>
+    <ul class="apl">${ap.length?ap.map(a=>`<li><span>${fF(a.fecha)}<br>semana ${isoSem(a.fecha)}</span><div><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span> ${esc(a.producto)}${a.dosis?' · '+esc(a.dosis):''}</div></li>`).join(''):'<li class="empty">Sin aplicaciones esta semana.</li>'}</ul></div></section>
   <section class="two"><div><h2>Evolución de ${esc(plagaN(k).toLowerCase())}</h2><div class="chart" id="ch"><svg id="chs" role="img" aria-label="Gráfico de evolución semanal"></svg></div></div>
     <div><h2>Plagas más sobresalientes</h2><div id="sms">${keys.map(q=>{const ser=X.weeks.map(x=>val(by[x],q));const nn=ser.filter(x=>x!=null);const mx=Math.max(...nn,esTrips(q)?5:10);const cur=ser[V.wi];const prev=wp!=null?ser[wp]:null;const d=cur!=null&&prev!=null?cur-prev:null;
       return `<button class="sm" data-k="${esc(q)}" aria-pressed="${q===k}"><span>${esc(plagaN(q))}</span>${spark(ser,mx)}<span class="n">${cur==null?'—':cur+un(q)}</span><span class="n ${d>0?'up':d<0?'down':''}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></button>`}).join('')}</div></div></section>
+  <h2>Historial del mapa de calor: ${esc(plagaN(k).toLowerCase())}</h2>
+  <p class="sub">Toque una semana para verla en el mapa grande.${tieneFocos?'':' Mientras el pante no tenga focos dibujados, cada semana se pinta con su valor general.'}</p>
+  <div class="hm" id="hm">${X.weeks.map((x,i)=>[x,i]).filter(([x])=>by[x]).slice(-12).map(([x,i])=>{const vv=val(by[x],k);return `<button data-wi="${i}" aria-pressed="${i===V.wi}"><img data-mini="${i}" alt="Semana ${isoSem(x)}: ${vv==null?'no aplica':vv+un(k)}"><span><b>S${isoSem(x)}</b> · ${vv==null?'—':vv+un(k)}</span></button>`}).join('')}</div>
   <section class="two"><div><h2>Resumen de la semana ${isoSem(w)}</h2>${m?resumen(m):'<p class="empty">Sin monitoreo esta semana.</p>'}</div>
     <div><h2>Observaciones</h2><p>${m&&m.obs?esc(m.obs):'<span class="empty">Sin observaciones.</span>'}</p>${m?`<p class="sub" style="font-size:14px">Hora ${esc(m.hi)}${m.hf?'–'+esc(m.hf):''}${m.clima?' · '+esc(m.clima):''}${m.sup?' · supervisor '+esc(m.sup):''}</p>`:''}</div></section>
   <h2>Fotos de la semana ${isoSem(w)}</h2>${fotosHTML(p,w)}
@@ -299,7 +350,7 @@ function resumen(m){
   ${rows.map(x=>{const q=Math.round(x[1]/m.n*100);return `<tr><td>${esc(x[0])}</td><td class="n">${m.n}</td><td class="n">${x[1]}</td><td class="n">${q}%</td><td><div class="bar"><i style="width:${q}%"></i></div></td></tr>`}).join('')}
   ${rows.length?'':`<tr><td colspan="4" class="empty">Sin incidencias en ${m.n} plantas.</td><td></td></tr>`}
   <tr><td>Plantas con alguna incidencia</td><td class="n">${m.n}</td><td class="n">${m.con}</td><td class="n">${Math.round(m.con/m.n*100)}%</td><td></td></tr>
-  ${t?`<tr><td>Trips por flor (promedio)</td><td class="n">5</td><td class="n">—</td><td class="n">${t.pg}</td><td></td></tr>`:''}</tbody></table>`;
+  ${t?`<tr><td>Trips por flor (promedio)</td><td class="n" style="white-space:normal">5 plantas<div class="dt" style="margin:0">3 flores por planta (15 flores)</div></td><td class="n">—</td><td class="n">${t.pg}</td><td></td></tr>`:''}</tbody></table>`;
 }
 function fotosHTML(p,w){
   const fs=X.fotos.filter(f=>f.pante===p&&f.wk===w);
@@ -309,7 +360,7 @@ function fotosHTML(p,w){
 function historial(p,w){
   const h=X.apl.filter(a=>a.pante===p).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   if(!h.length)return '<p class="empty">Aún no hay aplicaciones registradas en este pante.</p>';
-  return `<div class="scroll"><table class="hist"><thead><tr><th>Fecha</th><th>Sem.</th><th>Tipo</th><th>Producto</th><th class="hide-s">Dosis</th></tr></thead><tbody>${h.map(a=>`<tr class="${a.wk===w?'cw':a.wk>w?'fut':''}"><td class="n">${fF(a.fecha)}</td><td class="n">S${isoSem(a.fecha)}</td><td><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span></td><td>${esc(a.producto)}${a.obs?'<div class="dt" style="margin:0;white-space:normal">'+esc(a.obs)+'</div>':''}</td><td class="hide-s">${esc(a.dosis)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table class="hist"><thead><tr><th>Semana de aplicación</th><th>Fecha de aplicación</th><th>Tipo</th><th>Producto</th><th class="hide-s">Dosis</th></tr></thead><tbody>${h.map(a=>`<tr class="${a.wk===w?'cw':a.wk>w?'fut':''}"><td class="n">Semana ${isoSem(a.fecha)}</td><td class="n">${fF(a.fecha)}</td><td><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span></td><td>${esc(a.producto)}${a.obs?'<div class="dt" style="margin:0;white-space:normal">'+esc(a.obs)+'</div>':''}</td><td class="hide-s">${esc(a.dosis)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function drawChart(p){
   const s=$('#chs');if(!s)return;const W=s.clientWidth,H=s.clientHeight;const k=V.pk;const by=X.byPW[p]||{};
@@ -331,12 +382,15 @@ function drawChart(p){
 
 /* ---------- mapas ---------- */
 let MAP=null,HEAT=null,EDL=null;
+/* ZIMG: máximo acercamiento con imagen real de la finca; más allá Esri muestra "Map data not yet available".
+   ZMAX: tope de acercamiento (amplía la imagen de ZIMG). ZFINCA: acercamiento extra de la vista general. */
+const ZIMG=18,ZMAX=19,ZFINCA=1.5;
 const SAT='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 function mapaBase(){
   if(MAP){MAP.remove();MAP=null}
   const el=$('#map');if(!el||!window.L)return null;
-  MAP=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false,maxZoom:21});L.control.zoom({position:'bottomleft'}).addTo(MAP);MAP.attributionControl.setPrefix(false);
-  L.tileLayer(SAT,{maxNativeZoom:19,maxZoom:21,attribution:'Imagen © Esri, Maxar'}).addTo(MAP);
+  MAP=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false,zoomSnap:.5,zoomDelta:.5,maxZoom:ZMAX});L.control.zoom({position:'bottomleft'}).addTo(MAP);MAP.attributionControl.setPrefix(false);
+  L.tileLayer(SAT,{maxNativeZoom:ZIMG,maxZoom:ZMAX,attribution:'Imagen © Esri, Maxar'}).addTo(MAP);
   return MAP;
 }
 const anillos=p=>(GEO[p]||[]).map(x=>x.r);
@@ -349,18 +403,22 @@ function dibFinca(){
     const pg=L.polygon(rs,{color:'#fff',weight:2,fillColor:fill,fillOpacity:m?.62:.25}).addTo(map);
     pg.bindTooltip(`${esc(p)}<small>${m?(v==null?'no aplica':v+(esTrips(k)?' /flor':'%')):'sin monitoreo'}</small>`,{permanent:true,direction:'center',className:'ptl'});
     pg.on('click',()=>abrir(p))});
-  if(all.length)map.fitBounds(L.latLngBounds(all),{padding:[14,14]});
+  if(all.length){map.fitBounds(L.latLngBounds(all),{padding:[14,14]});map.setZoom(Math.min(ZMAX,map.getZoom()+ZFINCA),{animate:false})}
 }
-function calorURL(rs,fc,vals,k){
+function calorURL(rs,fc,vals,k,o={}){
   const pts=rs.flat();const la0=Math.min(...pts.map(p=>p[0])),la1=Math.max(...pts.map(p=>p[0])),lo0=Math.min(...pts.map(p=>p[1])),lo1=Math.max(...pts.map(p=>p[1]));
   const kx=111320*Math.cos((la0+la1)/2*Math.PI/180),ky=110540;const wm=(lo1-lo0)*kx,hm=(la1-la0)*ky;
-  const s=Math.min(5,1600/Math.max(wm,hm));const W=Math.ceil(wm*s),H=Math.ceil(hm*s);
+  const s=Math.min(5,(o.max||1600)/Math.max(wm,hm));const W=Math.ceil(wm*s),H=Math.ceil(hm*s);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const ruta=()=>{g.beginPath();rs.forEach(R=>R.forEach((q,i)=>{const x=(q[1]-lo0)*kx*s,y=(la1-q[0])*ky*s;i?g.lineTo(x,y):g.moveTo(x,y)}));g.closePath()};
+  if(o.fondo){ruta();g.fillStyle=o.uni!=null?rgb(color(k,o.uni)):'#3d4a2e';g.fill()}
+  if(!fc||!vals){if(o.fondo){ruta();g.strokeStyle='#fff';g.lineWidth=Math.max(1.5,W/120);g.stroke()}return {url:cv.toDataURL(),b:[[la0,lo0],[la1,lo1]]}}
   const F=fc.map(f=>[(f[1]-lo0)*kx,(la1-f[0])*ky]);const step=Math.max(3.2,Math.max(wm,hm)/55),r=step*s*.42;
   for(let y=step/2;y<hm;y+=step)for(let x=((Math.round(y/step)%2)?step:step/2);x<wm;x+=step){
     const lat=la1-y/ky,lng=lo0+x/kx;if(!enAnillos(rs,lat,lng))continue;
     let sw=0,sv=0;F.forEach((f,i)=>{const d2=(x-f[0])**2+(y-f[1])**2+30;const wt=1/d2;sw+=wt;sv+=wt*vals[i]});
     g.fillStyle=rgb(color(k,sv/sw));g.beginPath();g.arc(x*s,y*s,r,0,7);g.fill()}
+  if(o.fondo){ruta();g.strokeStyle='#fff';g.lineWidth=Math.max(1.5,W/120);g.stroke()}
   return {url:cv.toDataURL(),b:[[la0,lo0],[la1,lo1]]};
 }
 const icoFoco=(n,ed)=>L.divIcon({className:'',html:`<div class="foco${ed?' ed':''}">${n}</div>`,iconSize:[26,26],iconAnchor:[13,13]});
@@ -378,6 +436,11 @@ function dibPante(p){
     $('#mtool').innerHTML=`<div class="msg">${V.edit.pts.length<5?`Toque el mapa donde está el <b>foco ${V.edit.pts.length+1}</b>, en el orden del recorrido.`:'Listo: puede arrastrar los focos para ajustarlos.'}</div>
       <button class="btn pri" data-act="foc-guardar" ${V.edit.pts.length===5?'':'disabled'}>Guardar focos</button><button class="btn" data-act="foc-deshacer" ${V.edit.pts.length?'':'disabled'}>Quitar el último</button><button class="btn" data-act="foc-cancelar">Cancelar</button>`;
   }else fc.forEach((f,i)=>L.marker(f,{icon:icoFoco(i+1),keyboard:false,interactive:false}).addTo(map));
+}
+function miniaturas(p){
+  const rs=anillos(p);const by=X.byPW[p]||{};const info=X.pantes[p]||{};const fc=Array.isArray(info.focos)&&info.focos.length===5?info.focos:null;const k=V.pk;
+  document.querySelectorAll('img[data-mini]').forEach(im=>{const m=by[X.weeks[+im.dataset.mini]];if(!rs.length||!m)return;const v=val(m,k);const fv=focos(m,k);
+    im.src=calorURL(rs,fc&&fv&&v!=null?fc:null,fv,k,{max:260,fondo:true,uni:fc&&fv&&v!=null?null:v}).url});
 }
 function agregarFoco(p,ll){if(!V.edit||V.edit.pts.length>=5)return;if(!enAnillos(anillos(p),ll.lat,ll.lng))return toast('Toque dentro del pante');V.edit.pts.push([ll.lat,ll.lng]);dibPante(p)}
 
@@ -399,11 +462,45 @@ function excelMIP(){
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='MIP_semana_'+isoSem(w)+'_'+w+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+a.download);
 }
 
+/* ---------- resumen PDF (ventana de impresión) ---------- */
+function pdfResumen(){
+  const w=X.weeks[V.wi];const ds=listaPantes().map(p=>datosPante(p,w));const conM=ds.filter(d=>d.m);
+  const win=window.open('','_blank');if(!win)return toast('Permita las ventanas emergentes para descargar el PDF');
+  const css=`@page{size:letter;margin:14mm}body{font:12.5px/1.45 Barlow,Arial,sans-serif;color:#1d171c;margin:0}h1{font:700 24px "Barlow Semi Condensed",Arial,sans-serif;color:#4b1d47;margin:0}h2{font:700 19px "Barlow Semi Condensed",Arial,sans-serif;margin:0;color:#4b1d47}
+  .cab{border-bottom:3px solid #4b1d47;padding-bottom:8px;margin-bottom:12px}.cab p{margin:2px 0;color:#555}.emp{font-weight:600;color:#1d171c}
+  .p{border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 12px;break-inside:avoid-page}.p .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:6px}
+  table{border-collapse:collapse;width:100%}td{padding:2px 6px 2px 0;vertical-align:top}td.k{color:#666;width:11em}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.it td{border-bottom:1px solid #eee}
+  .tp{font-weight:600}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}figure{margin:0;border:1px solid #ddd;border-radius:6px;overflow:hidden;break-inside:avoid}figure img{width:100%;height:150px;object-fit:cover;display:block;background:#eee}figcaption{padding:4px 6px;font-size:11px}
+  .sin{color:#777}.bar{position:fixed;top:0;left:0;right:0;background:#4b1d47;color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center;font:600 14px Arial,sans-serif}.bar button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:#fff;color:#4b1d47;cursor:pointer}.sp{height:56px}@media screen{body{max-width:820px;margin:0 auto;padding:0 16px 30px}}@media print{.bar,.sp{display:none}}`;
+  const fila=(k,v)=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`;
+  const bloque=d=>{const {p,m,ap,inc,t,fotos}=d;const apl=ap.length?ap.map(a=>`<span class="tp">${esc(a.tipo)}:</span> ${esc(a.producto)}${a.dosis?' ('+esc(a.dosis)+')':''} · ${fF(a.fecha)}`).join('<br>'):'<span class="sin">Sin aplicaciones</span>';
+    if(!m)return `<section class="p"><div class="hd"><h2>Pante ${esc(p)}</h2><span class="sin">Sin monitoreo esta semana</span></div><table>${fila('Aplicaciones de la semana',apl)}</table></section>`;
+    return `<section class="p"><div class="hd"><h2>Pante ${esc(p)}</h2><span>Fecha de monitoreo: <b>${fF(m.fecha)}</b></span></div><table>
+    ${fila('Semana del pante',m.semP!=null?m.semP:'—')}${fila('Etapa',esc(m.etapa))}${fila('Plantas revisadas',m.n+' · '+m.con+' con alguna incidencia ('+Math.round(m.con/m.n*100)+'%)')}
+    ${fila('Incidencias',inc.length?`<table class="it">${inc.map(x=>`<tr><td>${esc(x.n)}</td><td class="n">${x.c} de ${m.n} plantas</td><td class="n"><b>${x.v}%</b></td></tr>`).join('')}</table>`:'<span class="sin">Sin incidencias</span>')}
+    ${fila('Trips por flor',t?`<b>${t.pg}</b> promedio (5 plantas, 3 flores por planta: 15 flores)`:'<span class="sin">No aplica en esta etapa</span>')}
+    ${fila('Aplicaciones de la semana',apl)}${fila('Observaciones',m.obs?esc(m.obs):'<span class="sin">Sin observaciones</span>')}${fila('Monitoreo',esc(m.hi)+(m.hf?'–'+esc(m.hf):'')+(m.real?' · '+esc(m.real):'')+(m.sup?' · supervisor '+esc(m.sup):''))}</table>
+    ${fotos.length?`<div class="g">${fotos.map(f=>`<figure><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w500" alt=""><figcaption><b>Pante ${esc(p)}</b> · ${fF(f.fecha)}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`:''}</section>`};
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${isoSem(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
+  <div class="bar"><span id="est">Preparando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
+  <div class="cab">${EMPRESA_PDF}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
+  ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</body></html>`);
+  win.document.close();
+  const imgs=[...win.document.querySelectorAll('img')];let pend=imgs.length;
+  const listo=()=>{const e=win.document.getElementById('est');if(e)e.textContent='Listo. En la ventana de impresión elija “Guardar como PDF”.';try{win.focus();win.print()}catch(e){}};
+  if(!pend)return setTimeout(listo,400);
+  let hecho=false;const fin=()=>{if(--pend<=0&&!hecho){hecho=true;setTimeout(listo,300)}};
+  setTimeout(()=>{if(!hecho){hecho=true;listo()}},20000);
+  const resp=async im=>{if(im.dataset.fb)return;im.dataset.fb=1;try{const r=await api('foto',{archivo:im.dataset.ar});im.onload=im.onerror=fin;im.src='data:'+r.mime+';base64,'+r.data}catch(e){fin()}};
+  imgs.forEach(im=>{if(im.complete)return im.naturalWidth?fin():resp(im);im.onload=fin;im.onerror=()=>resp(im);
+    setTimeout(()=>{if(!im.naturalWidth&&!im.dataset.fb)resp(im)},6000)});
+}
+const EMPRESA_PDF='<p class="emp">Berry Natural, S.A. · Finca El Porvenir · Barberena, Santa Rosa</p>';
+
 /* ---------- ciclo ---------- */
 const panteHash=()=>{const m=/^#p=(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):null};
 function abrir(p){location.hash='p='+encodeURIComponent(p)}
 function render(){
-  stop();
   if(!T.token||!srv()){if(MAP){MAP.remove();MAP=null}$('#app').innerHTML=vLogin(render.msg);render.msg='';return}
   if(!D){$('#app').innerHTML=header()+'<main class="wrap"><p>Cargando datos del servidor…</p></main>';return}
   if(!X.weeks.length){$('#app').innerHTML=header()+'<main class="wrap"><h1>Aún no hay monitoreos</h1><p class="sub">Los datos aparecen aquí cuando un monitor finaliza un pante en la app y se envía al servidor.</p></main>';return}
@@ -411,24 +508,24 @@ function render(){
   const p=panteHash();const sy=render.last===(p||'')?scrollY:0;render.last=p||'';
   $('#app').innerHTML=p?vPante(p):vFinca();
   document.querySelectorAll('img[data-ar]').forEach(im=>im.addEventListener('error',async()=>{if(im.dataset.fb)return;im.dataset.fb=1;try{const r=await api('foto',{archivo:im.dataset.ar});im.src='data:'+r.mime+';base64,'+r.data}catch(e){im.alt='No se pudo cargar la foto'}},{once:true}));
-  if(p){dibPante(p);drawChart(p)}else dibFinca();
+  if(p){dibPante(p);drawChart(p);miniaturas(p)}else dibFinca();
   scrollTo(0,sy);
+  const sl=$('#sl'),on=$('#sl .on');if(sl&&on)sl.scrollLeft=on.offsetLeft-sl.offsetLeft-sl.clientWidth/2+on.clientWidth/2;
 }
 async function cargar(silencio){
   try{const d=await api('tablero');D=d;X=prep(d);T.nombre=d.usuario.nombre;T.rol=d.usuario.rol;saveT();if(!silencio||!V.edit)render()}
   catch(e){if(!T.token){render.msg=e.message;render()}else if(!silencio){toast(e.message);if(!D)$('#app').innerHTML=header()+`<main class="wrap"><p class="err">${esc(e.message)}</p><button class="btn" data-act="recargar">Reintentar</button></main>`}}
 }
-let timer=null;
-function stop(){clearInterval(timer);timer=null;const b=$('#play');if(b){b.textContent='▶';b.setAttribute('aria-label','Reproducir semanas')}}
 document.addEventListener('click',async e=>{
   const kb=e.target.closest('[data-k]');if(kb){V.pk=kb.dataset.k;render();return}
   const pr=e.target.closest('tr[data-p],button[data-p]');if(pr){abrir(pr.dataset.p);return}
-  if(e.target.closest('#play')){if(timer)return stop();if(V.wi>=X.weeks.length-1)V.wi=0;render();const b=$('#play');b.textContent='❚❚';b.setAttribute('aria-label','Pausar');timer=setInterval(()=>{if(V.wi>=X.weeks.length-1)return stop();V.wi++;const t=timer;render();timer=t;const bb=$('#play');if(bb){bb.textContent='❚❚'}},1400);return}
+  const sw=e.target.closest('[data-wi]');if(sw&&!sw.disabled){const i=+sw.dataset.wi;if(i>=0&&i<X.weeks.length){V.wi=i;V.edit=null;render()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const p=panteHash();
   if(a==='finca'){location.hash=''}
   else if(a==='salir'){T.token='';saveT();D=null;X=null;render()}
   else if(a==='recargar'){b.disabled=true;await cargar();toast('Datos actualizados')}
-  else if(a==='mip'){excelMIP()}
+  else if(a==='mip'){if(T.rol==='admin')excelMIP()}
+  else if(a==='pdf'){pdfResumen()}
   else if(a==='editar'){const f=(X.pantes[p]||{}).focos;V.edit={p,pts:Array.isArray(f)?f.map(x=>[...x]):[]};render()}
   else if(a==='foc-cancelar'){V.edit=null;render()}
   else if(a==='foc-deshacer'){V.edit.pts.pop();dibPante(p)}
@@ -436,14 +533,13 @@ document.addEventListener('click',async e=>{
   else if(a==='del-mon'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toque otra vez para eliminar';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Eliminar el monitoreo'}},4000);return}
     b.disabled=true;try{await api('borrarMonitoreo',{id:b.dataset.id});toast('Monitoreo eliminado');await cargar()}catch(err){toast(err.message);b.disabled=false}}
 });
-document.addEventListener('input',e=>{if(e.target.id==='wk'){stop();V.wi=+e.target.value;if(V.edit)V.edit=null;render()}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='fLogin')return;e.preventDefault();
   const btn=e.target.querySelector('[type=submit]');const s=$('#lgS');if(s)T.url=s.value.trim();btn.disabled=true;btn.textContent='Ingresando…';
   try{const r=await api('login',{u:$('#lgU').value.trim(),p:$('#lgP').value});Object.assign(T,{token:r.token,usuario:r.usuario,nombre:r.nombre,rol:r.rol});saveT();render();await cargar()}
   catch(err){$('#lgE').textContent=err.message;btn.disabled=false;btn.textContent='Ingresar'}});
 addEventListener('hashchange',()=>{V.edit=null;render()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const p=panteHash();if(p&&D)drawChart(p)},150)});
-setInterval(()=>{if(T.token&&D&&!V.edit&&!timer&&document.visibilityState==='visible')cargar(true)},300000);
+setInterval(()=>{if(T.token&&D&&!V.edit&&document.visibilityState==='visible')cargar(true)},300000);
 render();if(T.token&&srv())cargar();
 }
 </script>
