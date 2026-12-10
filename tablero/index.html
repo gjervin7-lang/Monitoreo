@@ -106,6 +106,7 @@ h2.hh{display:flex;align-items:center;gap:8px;margin-top:30px}
 .tp-ins,.tp-aca{background:light-dark(#fbe5d2,#3d2a1a);color:light-dark(#a4561a,#f0a35f)}
 .tp-fol,.tp-fer{background:light-dark(#e3f1e3,#1f3322);color:light-dark(#2e6b37,#86c98f)}
 .tp-her,.tp-otr{background:light-dark(#f0e6ef,#2e2030);color:light-dark(#4b1d47,#d29bca)}
+.tp-est{background:light-dark(#fdf3c9,#3a3216);color:light-dark(#8a6a00,#e8c860)}
 .pt tbody tr{cursor:pointer}
 .pt tbody tr:hover td{background:var(--card)}
 .pt td:first-child button{border:0;background:none;padding:0;font-weight:700;color:var(--mora2);cursor:pointer;min-height:32px;text-align:left}
@@ -362,7 +363,7 @@ function vFinca(){
     <div class="leg">${stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}<div style="--c:#8a8f86">Sin monitoreo</div></div></div>
   <div><div class="kp"><div class="big"><b class="num">${msW.length}<span style="font-size:.45em;color:var(--mut)"> / ${ps.length}</span></b><span>pantes monitoreados esta semana</span></div>
     <div class="m"><b class="num">${con.length?Math.round(con.reduce((a,m)=>a+val(m,k),0)/con.length)+(esTrips(k)?'':'%'):'—'}</b><span>${esc(plagaN(k))}: ${esTrips(k)?'promedio':'incidencia promedio'} de la finca</span></div>
-    <div class="m"><b class="num">${new Set(ap.map(a=>a.id.split('~')[0])).size}</b><span>aplicaciones esta semana</span></div></div>
+    <div class="m"><b class="num">${new Set(ap.map(a=>a.id.split('~')[0].replace(/\.\d\d$/,''))).size}</b><span>aplicaciones esta semana</span></div></div>
     <p class="sub" style="font-size:14px">${admin?'También puede abrir un pante tocándolo en el mapa. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.':'Toque un pante en el mapa para ver su detalle.'}</p></div></section>
   <h2>Resumen por pante · semana ${isoSem(w)}</h2>
   <div class="pcs">${ps.map(p=>datosPante(p,w)).sort((a,b)=>(!!b.m)-(!!a.m)).map(tarjeta).join('')}</div>

@@ -160,6 +160,16 @@ legend{padding:0}
 .tp-fun{background:light-dark(#e6eefa,#1f2c3d);color:light-dark(#2f5f9e,#9cc2f0)}
 .tp-ins,.tp-aca{background:light-dark(#fbe5d2,#3d2a1a);color:light-dark(#a4561a,#f0a35f)}
 .tp-fol,.tp-fer{background:light-dark(#e3f1e3,#1f3322);color:light-dark(#2e6b37,#86c98f)}
+.tp-est{background:light-dark(#fdf3c9,#3a3216);color:light-dark(#8a6a00,#e8c860)}
+.tp-her,.tp-otr{background:light-dark(#f0e6ef,#2e2030);color:light-dark(#4b1d47,#d29bca)}
+.apt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.apt .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.apt .h .tp{font-size:15px;padding:3px 12px}
+.apt .mas{border:0;background:none;color:var(--mora2);font-weight:600;min-height:40px;padding:0 6px;cursor:pointer;font-size:15px}
+.apr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:6px}
+.apr.o{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:420px){.apr.o{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.apr.o .ap-p{grid-column:1/-1;grid-row:1}}
+.apl-p{display:flex;gap:8px;align-items:baseline;padding:3px 0}
 .ph input.i{min-height:40px;margin-top:6px;font-size:15px;padding:6px 10px}
 details summary{cursor:pointer;font-weight:600;color:var(--mut);min-height:44px;display:flex;align-items:center}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;max-width:90vw;transition:opacity .2s;opacity:0;pointer-events:none}
@@ -188,7 +198,11 @@ const safe=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').repl
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 const GR={enf:'Enfermedades',fruta:'Daños en fruta',ins:'Insectos y ácaros'};
 const focoDe=(i,n)=>Math.min(5,Math.ceil(i/Math.ceil(n/5)));
-const TIPOS=['Fungicida','Insecticida','Acaricida','Foliar','Fertilizante','Herbicida','Otro'];
+const TIPOS=['Fungicida','Insecticida','Foliar','Fertilizante','Estimulante','Acaricida','Herbicida','Otro'];
+const TIPOS_FIJOS=['Fungicida','Insecticida','Foliar','Fertilizante','Estimulante'];
+const pad2=n=>String(n).padStart(2,'0');
+/* una aplicación = fecha + pantes + varios productos; en el servidor cada producto va con id evento.NN */
+function normApl(x){if(!Array.isArray(x.prods)){x.prods=x.producto?[{tipo:x.tipo||'Otro',producto:x.producto,dosis:x.dosis||''}]:[];x.env=x.sync==='ok'?[x.id]:[];delete x.tipo;delete x.producto;delete x.dosis}x.env??=[];return x}
 const SPR='<svg class="spr" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="9" height="13" rx="3" fill="currentColor"/><rect x="5" y="3.5" width="5" height="3" rx="1" fill="currentColor"/><path d="M7.5 19 v2 h6 l5 -6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 13.2 l1.8 -1.6 M20.4 15.4 l2.2 -.4 M18.9 11.6 l.6 -2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const DEF=[['Agalla de corona','enf'],['Alga anaranjada','enf'],['Antracnosis','enf'],['Fusarium','enf'],['Roya','enf'],['Botritis (planta-flor-fruto)','enf'],['Mildiu velloso (Peronospora hojas)','enf'],['Mildiu velloso (Peronospora frutos)','enf',1],['Tizón del estambre','enf',1],['Hongo café','enf'],['Celda blanca','fruta',1],['Fruta barbuda','fruta',1],['Fruta bicolor','fruta',1],['Malformada','fruta',1],['Araña de dos puntos','ins'],['Ácaro blanco','ins'],['Trips (envés de la hoja)','ins'],['Pulgón','ins'],['Mosca del vinagre','ins',1],['Gusano','ins'],['Mosca blanca','ins'],['Chinche','ins'],['Escarabajo','ins'],['Barrenador de la corona','ins'],['Barrenador del tallo','ins'],['Gallina ciega','ins']];
 const ESTR=['Arriba','Medio','Abajo'];
@@ -219,7 +233,7 @@ if(S.cfgv<3){if(!Array.isArray(S.cfg.pantes))S.cfg.pantes=PANTES.slice();S.cfgv=
 if(S.cfgv<4){
   S.mons.forEach(m=>{m.fotos=(m.fotos||[]).map(x=>({id:x.id,desc:[x.plaga?(S.cfg.plagas.find(p=>p.id===x.plaga)||{n:''}).n:'',x.nota||''].filter(Boolean).join(' · '),t:x.t||''}));if(m.semP==null)m.semP=''});
   S.cfgv=4;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-S.srv??={url:'',token:''};S.apls??=[];S.aplDel??=[];
+S.srv??={url:'',token:''};S.apls??=[];S.aplDel??=[];S.apls.forEach(normApl);
 let storeOk=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));storeOk=true}catch(e){if(storeOk)toast('No se pudo guardar en este teléfono. Exporte sus datos.');storeOk=false}};
 let tt;
@@ -465,23 +479,31 @@ function vCfg(){
   <button class="btn pri full" data-act="add-plaga" style="margin-top:10px">Agregar</button></div>
   </main>`;
 }
+function filaProd(tipo,p,otros){
+  p=p||{};const fija=!otros;
+  return `<div class="apr${fija?'':' o'}" ${fija?`data-tipo="${esc(tipo)}"`:''}>${fija?'':`<select class="i ap-t" aria-label="Tipo">${otros.map(t=>`<option ${t===p.tipo?'selected':''}>${esc(t)}</option>`).join('')}</select>`}<input class="i ap-p" value="${esc(p.producto||'')}" placeholder="Producto" aria-label="Producto${fija?' '+esc(tipo).toLowerCase():''}" list="dl-${fija?safe(tipo):'otros'}" autocomplete="off"><input class="i ap-d" value="${esc(p.dosis||'')}" placeholder="Dosis" aria-label="Dosis"></div>`;
+}
 function vApl(){
-  const ed=S.aplEd?S.apls.find(a=>a.id===S.aplEd):null;const a=ed||{fecha:hoy(),tipo:S.lastTipo||'',producto:'',dosis:'',obs:'',pantes:[]};
-  const tipos=(S.cat&&S.cat.tipos)||TIPOS;const ps=pantesLista();
-  const prods=[...new Set(S.apls.map(x=>x.producto))].sort();
+  const ed=S.aplEd?S.apls.find(a=>a.id===S.aplEd):null;const a=ed||{fecha:hoy(),prods:[],obs:'',pantes:[]};
+  const tipos=[...new Set([...TIPOS_FIJOS,...((S.cat&&S.cat.tipos)||TIPOS)])];const otros=tipos.filter(t=>!TIPOS_FIJOS.includes(t));const ps=pantesLista();
+  const usados=t=>[...new Set(S.apls.flatMap(x=>x.prods).filter(p=>t?p.tipo===t:!TIPOS_FIJOS.includes(p.tipo)).map(p=>p.producto))].sort();
   const ls=[...S.apls].sort((x,y)=>y.fecha.localeCompare(x.fecha)||(y.t||0)-(x.t||0));
+  const bloque=t=>{const pr=a.prods.filter(p=>p.tipo===t);return `<div class="apt" data-blq="${esc(t)}"><div class="h"><span class="tp ${tpC(t)}">${esc(t)}</span><button type="button" class="mas" data-act="apl-mas" data-tipo="${esc(t)}">+ otro producto</button></div>${(pr.length?pr:[{}]).map(p=>filaProd(t,p)).join('')}<datalist id="dl-${safe(t)}">${usados(t).map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>`};
+  const prO=a.prods.filter(p=>!TIPOS_FIJOS.includes(p.tipo));
   return top('Aplicaciones','Fumigaciones y productos aplicados','go-inicio')+`<main class="wrap"><form id="fApl" class="card">
   <h2 style="margin-top:0;display:flex;gap:8px;align-items:center;color:var(--leaf)">${SPR}<span style="color:var(--ink)">${ed?'Editar aplicación':'Nueva aplicación'}</span></h2>
-  <div class="row"><div><label class="f" for="aFe">Fecha</label><input class="i" type="date" id="aFe" value="${esc(a.fecha)}" required></div><div><label class="f" for="aTi">Tipo</label><select class="i" id="aTi">${tipos.map(t=>`<option ${t===a.tipo?'selected':''}>${esc(t)}</option>`).join('')}</select></div></div>
-  <label class="f" for="aPr">Producto</label><input class="i" id="aPr" required value="${esc(a.producto)}" placeholder="Ej.: Abamectina - Spanvic" list="dlProd" autocomplete="off"><datalist id="dlProd">${prods.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
-  <label class="f" for="aDo">Dosis (opcional)</label><input class="i" id="aDo" value="${esc(a.dosis)}" placeholder="Ej.: 1 L/ha">
+  <label class="f" for="aFe" style="margin-top:0">Fecha</label><input class="i" type="date" id="aFe" value="${esc(a.fecha)}" required>
+  <label class="f" style="margin-bottom:0">Productos aplicados</label><p class="note" style="margin:2px 0 0">Llene solo los que se aplicaron.</p>
+  ${TIPOS_FIJOS.map(bloque).join('')}
+  <div class="apt" data-blq="otros"><div class="h"><span class="tp tp-otr">Otros</span><button type="button" class="mas" data-act="apl-mas" data-tipo="">+ otro producto</button></div>${(prO.length?prO:[{tipo:otros[0]}]).map(p=>filaProd('',p,otros)).join('')}<datalist id="dl-otros">${usados(null).map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div>
   <fieldset><legend class="f">Pantes donde se aplicó</legend><div class="cks"><label><input type="checkbox" id="aTodos" ${ps.length&&ps.every(p=>a.pantes.includes(p))?'checked':''}>Todos</label>${ps.map(p=>`<label><input type="checkbox" name="aPa" value="${esc(p)}" ${a.pantes.includes(p)?'checked':''}>${esc(p)}</label>`).join('')}</div></fieldset>
   <label class="f" for="aOb">Observaciones (opcional)</label><textarea class="i" id="aOb">${esc(a.obs)}</textarea>
   <button class="btn pri full" type="submit" style="margin-top:12px">Guardar aplicación</button>${ed?'<button class="btn full" type="button" data-act="apl-cancel" style="margin-top:8px">Cancelar</button>':''}
   </form>
   <h2>Registradas en este teléfono</h2>
-  ${ls.length?ls.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(fF(x.fecha))} · semana ${isoSem(x.fecha)}</b><span class="tp ${tpC(x.tipo)}">${esc(x.tipo)}</span></div>
-  <div style="font-weight:600;margin-top:4px">${esc(x.producto)}${x.dosis?' <span class="meta">· '+esc(x.dosis)+'</span>':''}</div><div class="meta">Pantes: ${esc(x.pantes.join(', '))}</div>${x.obs?`<div class="meta">${esc(x.obs)}</div>`:''}
+  ${ls.length?ls.map(x=>`<div class="card"><b>${esc(fF(x.fecha))} · semana ${isoSem(x.fecha)}</b>
+  <div style="margin-top:6px">${x.prods.map(p=>`<div class="apl-p"><span class="tp ${tpC(p.tipo)}">${esc(p.tipo)}</span><span><b>${esc(p.producto)}</b>${p.dosis?' <span class="meta">· '+esc(p.dosis)+'</span>':''}</span></div>`).join('')}</div>
+  <div class="meta" style="margin-top:4px">Pantes: ${esc(x.pantes.join(', '))}</div>${x.obs?`<div class="meta">${esc(x.obs)}</div>`:''}
   ${srvUrl()?`<div style="margin-top:6px">${x.sync==='ok'?'<span class="tag" style="margin:0">Enviada</span>':'<span class="tag mu" style="margin:0">Por enviar</span>'}</div>`:''}
   <div class="row" style="margin-top:10px"><button class="btn" data-act="apl-edit" data-id="${esc(x.id)}">Editar</button><button class="btn dan" data-act="apl-del" data-id="${esc(x.id)}">Eliminar</button></div></div>`).join(''):'<p class="empty">Aún no hay aplicaciones registradas.</p>'}
   <p class="note">Las aplicaciones aparecen en el tablero junto a la evolución de las plagas de cada pante.</p></main>`;
@@ -523,7 +545,9 @@ document.addEventListener('click',e=>{
   else if(a==='logout'){return arm(b,()=>{S.srv={url:S.srv.url||'',token:''};S.cat=null;save();render();toast('Sesión cerrada')})}
   else if(a==='apl-edit'){S.aplEd=b.dataset.id;save();render();scrollTo(0,0);return}
   else if(a==='apl-cancel'){S.aplEd=null}
-  else if(a==='apl-del'){return arm(b,()=>{const x=S.apls.find(y=>y.id===b.dataset.id);if(x&&x.sync==='ok')S.aplDel.push(x.id);S.apls=S.apls.filter(y=>y!==x);if(S.aplEd===b.dataset.id)S.aplEd=null;save();render();toast('Aplicación eliminada');sync()})}
+  else if(a==='apl-mas'){const blq=b.closest('.apt');const t=b.dataset.tipo;const tipos=[...new Set([...TIPOS_FIJOS,...((S.cat&&S.cat.tipos)||TIPOS)])].filter(x=>!TIPOS_FIJOS.includes(x));
+    blq.insertAdjacentHTML('beforeend',filaProd(t,{tipo:tipos[0]},t?null:tipos));blq.lastElementChild.querySelector('.ap-p').focus();return}
+  else if(a==='apl-del'){return arm(b,()=>{const x=S.apls.find(y=>y.id===b.dataset.id);if(x)S.aplDel.push(...(x.env||[]));S.apls=S.apls.filter(y=>y!==x);if(S.aplEd===b.dataset.id)S.aplEd=null;save();render();toast('Aplicación eliminada');sync()})}
   else if(a.startsWith('exp-')){exportar(a.slice(4),m);return}
   else return;
   save();render();
@@ -547,7 +571,7 @@ document.addEventListener('change',async e=>{
   if(t.id==='impIn'){const f=t.files[0];t.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j.cfg||!Array.isArray(j.mons))throw 0;
     for(const p of j.cfg.plagas||[])if(!S.cfg.plagas.some(x=>x.id===p.id))S.cfg.plagas.push(p);
     let n=0;for(const x of j.mons){x.fotos=(x.fotos||[]).map(y=>y.desc!=null?y:{id:y.id,desc:y.nota||'',t:y.t||''});x.semP??='';const k=S.mons.findIndex(y=>y.id===x.id);if(k>=0)S.mons[k]=x;else S.mons.push(x);n++}
-    for(const x of j.apls||[])if(!S.apls.some(y=>y.id===x.id))S.apls.push(x);
+    for(const x of j.apls||[])if(!S.apls.some(y=>y.id===x.id))S.apls.push(normApl(x));
     save();render();toast(n+' monitoreos importados')}catch(err){toast('El archivo no es un respaldo válido')}}
 });
 document.addEventListener('input',e=>{
@@ -567,11 +591,12 @@ document.addEventListener('submit',async e=>{
     if(m.realizado)S.cfg.realizado=m.realizado;if(m.supervisor)S.cfg.supervisor=m.supervisor;
     S.mons.push(m);S.cur=m.id;S.view='mon';S.tab='plantas';S.pl=1;save();render();return}
   if(id==='fApl'){e.preventDefault();
-    const pantes=[...document.querySelectorAll('[name=aPa]:checked')].map(x=>x.value);const producto=$('#aPr').value.trim();
-    if(!producto)return toast('Escriba el producto');if(!pantes.length)return toast('Marque al menos un pante');
+    const pantes=[...document.querySelectorAll('[name=aPa]:checked')].map(x=>x.value);
+    const prods=[...document.querySelectorAll('#fApl .apr')].map(r=>({tipo:r.dataset.tipo||(r.querySelector('.ap-t')||{}).value||'Otro',producto:r.querySelector('.ap-p').value.trim(),dosis:r.querySelector('.ap-d').value.trim()})).filter(p=>p.producto);
+    if(!prods.length)return toast('Escriba al menos un producto');if(!pantes.length)return toast('Marque al menos un pante');
     const ed=S.aplEd?S.apls.find(a=>a.id===S.aplEd):null;
-    const x={id:ed?ed.id:uid(),fecha:$('#aFe').value||hoy(),tipo:$('#aTi').value,producto,dosis:$('#aDo').value.trim(),obs:$('#aOb').value.trim(),pantes,sync:'pend',t:Date.now()};
-    S.lastTipo=x.tipo;if(ed)Object.assign(ed,x);else S.apls.push(x);S.aplEd=null;save();render();scrollTo(0,0);toast('Aplicación guardada');sync();return}
+    const x={id:ed?ed.id:uid(),fecha:$('#aFe').value||hoy(),prods,obs:$('#aOb').value.trim(),pantes,sync:'pend',t:Date.now(),env:ed?ed.env||[]:[]};
+    if(ed)Object.assign(ed,x);else S.apls.push(x);S.aplEd=null;save();render();scrollTo(0,0);toast('Aplicación guardada');sync();return}
   if(id==='fLogin'){e.preventDefault();const btn=e.target.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Ingresando…';
     try{const r=await api('login',{u:$('#lgU').value.trim(),p:$('#lgP').value});S.srv={...S.srv,token:r.token,usuario:r.usuario,nombre:r.nombre,rol:r.rol};if(!S.cfg.realizado)S.cfg.realizado=r.nombre;S.syncErr='';save();toast('Bienvenido, '+r.nombre);if(S.view==='ingreso')S.view='inicio';await sync(true)}
     catch(err){toast(err.message||'No se pudo ingresar');btn.disabled=false;btn.textContent='Ingresar';return}
@@ -617,7 +642,11 @@ async function sync(manual){
         if(full){if(!await getF(f.id+'_t'))await putF(f.id+'_t',await comprimir(full,360,.7));await delF(f.id);const u=urls.get(f.id);if(u){URL.revokeObjectURL(u);urls.delete(f.id)}}
       }}
     for(const id of [...S.aplDel]){await api('borrarAplicacion',{id});S.aplDel=S.aplDel.filter(x=>x!==id);save()}
-    for(const x of S.apls.filter(y=>y.sync!=='ok')){await api('guardarAplicacion',{ap:x});x.sync='ok';save();n++}
+    for(const x of S.apls.filter(y=>y.sync!=='ok')){
+      const ids=x.prods.map((p,k)=>x.id+'.'+pad2(k+1));
+      for(let k=0;k<x.prods.length;k++){const p=x.prods[k];await api('guardarAplicacion',{ap:{id:ids[k],fecha:x.fecha,pantes:x.pantes,tipo:p.tipo,producto:p.producto,dosis:p.dosis,obs:x.obs}})}
+      for(const v of (x.env||[]).filter(v=>!ids.includes(v)))await api('borrarAplicacion',{id:v});
+      x.env=ids;x.sync='ok';save();n++}
     S.lastSync=Date.now();save();
     if(manual)toast(n?'Enviado al servidor':'Todo estaba enviado');
   }catch(e){S.syncErr=e.message||String(e);save();if(manual)toast('No se pudo enviar: '+S.syncErr)}

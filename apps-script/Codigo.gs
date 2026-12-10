@@ -25,7 +25,7 @@ var HOJAS = {
   Aplicaciones: [['ID', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Pante', 't'], ['Tipo', 't'], ['Producto', 't'], ['Dosis', 't'], ['Observaciones', 't'], ['Registrado por', 't'], ['Registrado', 'dt']]
 };
 var PANTES_INICIALES = ['A', '33A', '33B', 'L,1,2', '5,7,8', '4,6,10', '11', '9,12', '3,13', '31', '32'];
-var TIPOS_APLICACION = ['Fungicida', 'Insecticida', 'Acaricida', 'Foliar', 'Fertilizante', 'Herbicida', 'Otro'];
+var TIPOS_APLICACION = ['Fungicida', 'Insecticida', 'Foliar', 'Fertilizante', 'Estimulante', 'Acaricida', 'Herbicida', 'Otro'];
 
 /* ===================== Menú y configuración ===================== */
 
