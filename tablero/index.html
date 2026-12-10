@@ -529,7 +529,7 @@ function excelMIP(){
 function pdfResumen(){
   const w=X.weeks[V.wi];const ds=listaPantes().map(p=>datosPante(p,w));const conM=ds.filter(d=>d.m);
   const win=window.open('','_blank');if(!win)return toast('Permita las ventanas emergentes para descargar el PDF');
-  const css=`@page{size:letter;margin:14mm}body{font:12.5px/1.45 Barlow,Arial,sans-serif;color:#1d171c;margin:0}h1{font:700 24px "Barlow Semi Condensed",Arial,sans-serif;color:#4b1d47;margin:0}h2{font:700 19px "Barlow Semi Condensed",Arial,sans-serif;margin:0;color:#4b1d47}
+  const css=`@page{size:letter;margin:0 14mm}table.pg{width:100%;border-collapse:collapse}table.pg>thead td,table.pg>tfoot td{height:13mm;padding:0}table.pg>tbody>tr>td{padding:0}body{font:12.5px/1.45 Barlow,Arial,sans-serif;color:#1d171c;margin:0}h1{font:700 24px "Barlow Semi Condensed",Arial,sans-serif;color:#4b1d47;margin:0}h2{font:700 19px "Barlow Semi Condensed",Arial,sans-serif;margin:0;color:#4b1d47}
   .cab{border-bottom:3px solid #4b1d47;padding-bottom:8px;margin-bottom:12px}.cab p{margin:2px 0;color:#555}.emp{display:flex;align-items:center;gap:12px;margin-bottom:8px;color:#555}.emp img{height:46px}.emp b{color:#4b1d47;font-size:15px}
   .p{border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 12px;break-inside:avoid-page}.p .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:6px}
   table{border-collapse:collapse;width:100%}td{padding:2px 6px 2px 0;vertical-align:top}td.k{color:#666;width:11em}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.it td{border-bottom:1px solid #eee}
@@ -546,8 +546,8 @@ function pdfResumen(){
     ${fotos.length?`<div class="g">${fotos.map(f=>`<figure><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w500" alt=""><figcaption><b>Pante ${esc(p)}</b> · ${fF(f.fecha)}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`:''}</section>`};
   win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${isoSem(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
   <div class="bar"><span id="est">Cargando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
-  <div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
-  ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</body></html>`);
+  <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
+  ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</td></tr></tbody></table></body></html>`);
   win.document.close();
   const imgs=[...win.document.querySelectorAll('figure img')];let pend=imgs.length;
   const listo=()=>{const e=win.document.getElementById('est');if(e)e.textContent='Listo para guardar.';try{win.focus();win.print()}catch(e){}};
