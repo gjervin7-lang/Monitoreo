@@ -22,6 +22,11 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;letter-spacing:-.01em}
 button,input,select{font:inherit;color:inherit}
+.memb{background:#fff;border-bottom:1px solid var(--line);text-align:center;padding:14px 16px 10px}
+.memb img{height:58px;width:auto;display:block;margin:0 auto}
+.memb .t{font:700 26px/1.1 "Barlow Semi Condensed",sans-serif;color:var(--mora);margin:6px 0 0}
+.memb p{margin:2px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:600px){.memb{padding:10px 12px 8px}.memb img{height:44px}.memb .t{font-size:21px}.memb p{font-size:13px}}
 .top{background:var(--mora);color:#fff}
 .top .in{max-width:1240px;margin:0 auto;padding:10px max(16px,4vw);display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .top b{font:700 19px "Barlow Semi Condensed",sans-serif}
@@ -240,10 +245,10 @@ const un=k=>esTrips(k)?'':'%';
 
 /* ---------- vistas ---------- */
 function header(){
-  return `<header class="top"><div class="in"><b>Monitoreo MIP · Finca El Porvenir</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
+  return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
 }
 function vLogin(msg){
-  return `<main class="login"><h1 style="color:var(--mora2)">Tablero MIP</h1><p class="sub">Monitoreo de plagas y enfermedades · Finca El Porvenir</p>
+  return `<main class="login"><img src="../logo.png" alt="Berry Natural" style="height:64px;display:block;margin:0 0 8px"><h1 style="color:var(--mora2)">Tablero MIP</h1><p class="sub">Berry Natural, S.A. · Finca El Porvenir · Barberena, Santa Rosa</p>
   <form class="card" id="fLogin"><label class="f" for="lgU" style="margin-top:0">Usuario</label><input class="i" id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
   <label class="f" for="lgP">Contraseña</label><input class="i" type="password" id="lgP" autocomplete="current-password" required>
   ${window.MIP_SERVIDOR?'':`<label class="f" for="lgS">Dirección del servidor</label><input class="i" id="lgS" value="${esc(T.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" spellcheck="false" required>`}
@@ -300,7 +305,7 @@ function vFinca(){
   <div><div class="kp"><div class="big"><b class="num">${msW.length}<span style="font-size:.45em;color:var(--mut)"> / ${ps.length}</span></b><span>pantes monitoreados esta semana</span></div>
     <div class="m"><b class="num">${con.length?Math.round(con.reduce((a,m)=>a+val(m,k),0)/con.length)+(esTrips(k)?'':'%'):'—'}</b><span>${esc(plagaN(k))}: ${esTrips(k)?'promedio':'incidencia promedio'} de la finca</span></div>
     <div class="m"><b class="num">${new Set(ap.map(a=>a.id.split('~')[0])).size}</b><span>aplicaciones esta semana</span></div></div>
-    <p class="sub" style="font-size:14px">También puede abrir un pante tocándolo en el mapa. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.</p></div></section>
+    <p class="sub" style="font-size:14px">${admin?'También puede abrir un pante tocándolo en el mapa. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.':'Toque un pante en el mapa para ver su detalle.'}</p></div></section>
   <h2>Resumen por pante · semana ${isoSem(w)}</h2>
   <div class="pcs">${ps.map(p=>datosPante(p,w)).sort((a,b)=>(!!b.m)-(!!a.m)).map(tarjeta).join('')}</div>
   </main>`;
@@ -317,7 +322,7 @@ function vPante(p){
   const info=X.pantes[p]||{};const tieneFocos=Array.isArray(info.focos)&&info.focos.length===5;
   const admin=T.rol==='admin';
   return header()+`<main class="wrap"><button class="back" data-act="finca">‹ Toda la finca</button>
-  <h1>${esc(tit)}</h1>
+  <h1>${T.rol==='admin'?esc(tit):'Pante '+esc(p)}</h1>
   <p class="sub">Semana ${isoSem(w)}${m?` · monitoreo del ${fF(m.fecha)}${m.semP!=null?' · semana '+m.semP+' del pante':''} · ${esc(m.etapa)} · ${m.n} plantas en 5 focos${m.real?' · '+esc(m.real):''}`:` · del ${fF(w)} al ${fF(masDias(w,6))}`}</p>
   ${semanas(p)}${chips(keys)}
   <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa del pante ${esc(p)} con mapa de calor de ${esc(plagaN(k))}"></div><div class="lbl">Pante ${esc(p)}<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div>
@@ -332,13 +337,13 @@ function vPante(p){
     <div><h2>Plagas más sobresalientes</h2><div id="sms">${keys.map(q=>{const ser=X.weeks.map(x=>val(by[x],q));const nn=ser.filter(x=>x!=null);const mx=Math.max(...nn,esTrips(q)?5:10);const cur=ser[V.wi];const prev=wp!=null?ser[wp]:null;const d=cur!=null&&prev!=null?cur-prev:null;
       return `<button class="sm" data-k="${esc(q)}" aria-pressed="${q===k}"><span>${esc(plagaN(q))}</span>${spark(ser,mx)}<span class="n">${cur==null?'—':cur+un(q)}</span><span class="n ${d>0?'up':d<0?'down':''}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></button>`}).join('')}</div></div></section>
   <h2>Historial del mapa de calor: ${esc(plagaN(k).toLowerCase())}</h2>
-  <p class="sub">Toque una semana para verla en el mapa grande.${tieneFocos?'':' Mientras el pante no tenga focos dibujados, cada semana se pinta con su valor general.'}</p>
+  <p class="sub">Toque una semana para verla en el mapa.${tieneFocos||T.rol!=='admin'?'':' Mientras el pante no tenga focos dibujados, cada semana se pinta con su valor general.'}</p>
   <div class="hm" id="hm">${X.weeks.map((x,i)=>[x,i]).filter(([x])=>by[x]).slice(-12).map(([x,i])=>{const vv=val(by[x],k);return `<button data-wi="${i}" aria-pressed="${i===V.wi}"><img data-mini="${i}" alt="Semana ${isoSem(x)}: ${vv==null?'no aplica':vv+un(k)}"><span><b>S${isoSem(x)}</b> · ${vv==null?'—':vv+un(k)}</span></button>`}).join('')}</div>
   <section class="two"><div><h2>Resumen de la semana ${isoSem(w)}</h2>${m?resumen(m):'<p class="empty">Sin monitoreo esta semana.</p>'}</div>
     <div><h2>Observaciones</h2><p>${m&&m.obs?esc(m.obs):'<span class="empty">Sin observaciones.</span>'}</p>${m?`<p class="sub" style="font-size:14px">Hora ${esc(m.hi)}${m.hf?'–'+esc(m.hf):''}${m.clima?' · '+esc(m.clima):''}${m.sup?' · supervisor '+esc(m.sup):''}</p>`:''}</div></section>
   <h2>Fotos de la semana ${isoSem(w)}</h2>${fotosHTML(p,w)}
   <h2 class="hh">${SPR}Historial de aplicaciones del pante ${esc(p)}</h2>
-  <p class="sub">Las aplicaciones de la semana elegida aparecen resaltadas.</p>${historial(p,w)}
+  <p class="sub">Resaltadas: semana seleccionada.</p>${historial(p,w)}
   ${admin&&m?`<p class="note">Administrador: <button class="btn dan" data-act="del-mon" data-id="${esc(m.id)}">Eliminar el monitoreo del ${fF(m.fecha)}</button> Borra el monitoreo y sus fotos del servidor (no del teléfono).</p>`:''}
   </main>`;
 }
@@ -467,7 +472,7 @@ function pdfResumen(){
   const w=X.weeks[V.wi];const ds=listaPantes().map(p=>datosPante(p,w));const conM=ds.filter(d=>d.m);
   const win=window.open('','_blank');if(!win)return toast('Permita las ventanas emergentes para descargar el PDF');
   const css=`@page{size:letter;margin:14mm}body{font:12.5px/1.45 Barlow,Arial,sans-serif;color:#1d171c;margin:0}h1{font:700 24px "Barlow Semi Condensed",Arial,sans-serif;color:#4b1d47;margin:0}h2{font:700 19px "Barlow Semi Condensed",Arial,sans-serif;margin:0;color:#4b1d47}
-  .cab{border-bottom:3px solid #4b1d47;padding-bottom:8px;margin-bottom:12px}.cab p{margin:2px 0;color:#555}.emp{font-weight:600;color:#1d171c}
+  .cab{border-bottom:3px solid #4b1d47;padding-bottom:8px;margin-bottom:12px}.cab p{margin:2px 0;color:#555}.emp{display:flex;align-items:center;gap:12px;margin-bottom:8px;color:#555}.emp img{height:46px}.emp b{color:#4b1d47;font-size:15px}
   .p{border:1px solid #ccc;border-radius:8px;padding:10px 12px;margin:0 0 12px;break-inside:avoid-page}.p .hd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #ddd;padding-bottom:4px;margin-bottom:6px}
   table{border-collapse:collapse;width:100%}td{padding:2px 6px 2px 0;vertical-align:top}td.k{color:#666;width:11em}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.it td{border-bottom:1px solid #eee}
   .tp{font-weight:600}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}figure{margin:0;border:1px solid #ddd;border-radius:6px;overflow:hidden;break-inside:avoid}figure img{width:100%;height:150px;object-fit:cover;display:block;background:#eee}figcaption{padding:4px 6px;font-size:11px}
@@ -482,12 +487,12 @@ function pdfResumen(){
     ${fila('Aplicaciones de la semana',apl)}${fila('Observaciones',m.obs?esc(m.obs):'<span class="sin">Sin observaciones</span>')}${fila('Monitoreo',esc(m.hi)+(m.hf?'–'+esc(m.hf):'')+(m.real?' · '+esc(m.real):'')+(m.sup?' · supervisor '+esc(m.sup):''))}</table>
     ${fotos.length?`<div class="g">${fotos.map(f=>`<figure><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w500" alt=""><figcaption><b>Pante ${esc(p)}</b> · ${fF(f.fecha)}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`:''}</section>`};
   win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${isoSem(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
-  <div class="bar"><span id="est">Preparando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
-  <div class="cab">${EMPRESA_PDF}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
+  <div class="bar"><span id="est">Cargando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
+  <div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
   ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</body></html>`);
   win.document.close();
-  const imgs=[...win.document.querySelectorAll('img')];let pend=imgs.length;
-  const listo=()=>{const e=win.document.getElementById('est');if(e)e.textContent='Listo. En la ventana de impresión elija “Guardar como PDF”.';try{win.focus();win.print()}catch(e){}};
+  const imgs=[...win.document.querySelectorAll('figure img')];let pend=imgs.length;
+  const listo=()=>{const e=win.document.getElementById('est');if(e)e.textContent='Listo para guardar.';try{win.focus();win.print()}catch(e){}};
   if(!pend)return setTimeout(listo,400);
   let hecho=false;const fin=()=>{if(--pend<=0&&!hecho){hecho=true;setTimeout(listo,300)}};
   setTimeout(()=>{if(!hecho){hecho=true;listo()}},20000);
@@ -495,7 +500,8 @@ function pdfResumen(){
   imgs.forEach(im=>{if(im.complete)return im.naturalWidth?fin():resp(im);im.onload=fin;im.onerror=()=>resp(im);
     setTimeout(()=>{if(!im.naturalWidth&&!im.dataset.fb)resp(im)},6000)});
 }
-const EMPRESA_PDF='<p class="emp">Berry Natural, S.A. · Finca El Porvenir · Barberena, Santa Rosa</p>';
+const logoURL=()=>{const im=$('.memb img');try{if(im&&im.naturalWidth){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}}catch(e){}return new URL('../logo.png',location.href).href};
+const EMPRESA_PDF=()=>`<div class="emp"><img src="${logoURL()}" alt=""><div><b>Berry Natural, S.A.</b><br>Finca El Porvenir · Barberena, Santa Rosa</div></div>`;
 
 /* ---------- ciclo ---------- */
 const panteHash=()=>{const m=/^#p=(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):null};
@@ -503,7 +509,7 @@ function abrir(p){location.hash='p='+encodeURIComponent(p)}
 function render(){
   if(!T.token||!srv()){if(MAP){MAP.remove();MAP=null}$('#app').innerHTML=vLogin(render.msg);render.msg='';return}
   if(!D){$('#app').innerHTML=header()+'<main class="wrap"><p>Cargando datos del servidor…</p></main>';return}
-  if(!X.weeks.length){$('#app').innerHTML=header()+'<main class="wrap"><h1>Aún no hay monitoreos</h1><p class="sub">Los datos aparecen aquí cuando un monitor finaliza un pante en la app y se envía al servidor.</p></main>';return}
+  if(!X.weeks.length){$('#app').innerHTML=header()+`<main class="wrap"><h1>Aún no hay monitoreos</h1><p class="sub">${T.rol==='admin'?'Los datos aparecen aquí cuando un monitor finaliza un pante en la app y se envía al servidor.':'Todavía no hay datos para mostrar.'}</p></main>`;return}
   if(V.wi==null||V.wi>=X.weeks.length)V.wi=X.weeks.length-1;
   const p=panteHash();const sy=render.last===(p||'')?scrollY:0;render.last=p||'';
   $('#app').innerHTML=p?vPante(p):vFinca();
