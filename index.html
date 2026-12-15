@@ -198,6 +198,18 @@ const safe=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').repl
 const pct=(a,b)=>b?Math.round(a/b*1000)/10:0;
 const GR={enf:'Enfermedades',fruta:'Daños en fruta',ins:'Insectos y ácaros'};
 const focoDe=(i,n)=>Math.min(5,Math.ceil(i/Math.ceil(n/5)));
+/* cambiar el número de plantas de un monitoreo: 'foco' conserva las primeras de cada foco, 'primeras' conserva las primeras n */
+function mapaPlantas(m,n2,modo){
+  const n1=m.n,t1=Math.ceil(n1/5),t2=Math.ceil(n2/5);const map={};
+  for(let i=1;i<=n1;i++){let j=null;
+    if(modo==='primeras'){if(i<=n2)j=i}
+    else{const f=focoDe(i,n1),p=i-(f-1)*t1,k=(f-1)*t2+p;if(p<=t2&&k<=n2&&focoDe(k,n2)===f)j=k}
+    map[i]=j}
+  const quita=Object.keys(map).filter(i=>map[i]==null).map(Number);
+  const conDatos=quita.filter(i=>(m.plantas[i]||[]).length);
+  return {map,quita,conDatos};
+}
+const rangos=a=>{const o=[];a.forEach(i=>{const l=o[o.length-1];if(l&&l[1]===i-1)l[1]=i;else o.push([i,i])});return o.map(([x,y])=>x===y?x:x+'–'+y).join(', ')};
 const TIPOS=['Fungicida','Insecticida','Foliar','Fertilizante','Estimulante','Acaricida','Herbicida','Otro'];
 const TIPOS_FIJOS=['Fungicida','Insecticida','Foliar','Fertilizante','Estimulante'];
 const pad2=n=>String(n).padStart(2,'0');
@@ -391,6 +403,19 @@ function vFotos(m){
   ${m.fotos.length?`<div class="ph">${m.fotos.map(f=>`<figure><img data-fid="${esc(f.id)}" alt="Foto del pante ${esc(m.pante)}${f.desc?': '+esc(f.desc):''}"><figcaption><b>Pante ${esc(m.pante)}</b> <span class="meta">${esc(f.t)}</span>${srvUrl()?(f.up&&!f.dd?'<span class="tag">Enviada</span>':'<span class="tag mu">Por enviar</span>'):''}<input class="i" data-fd="${esc(f.id)}" value="${esc(f.desc)}" placeholder="Agregar descripción" aria-label="Descripción de la foto"></figcaption><button class="btn dan" data-act="del-foto" data-id="${esc(f.id)}">Borrar</button></figure>`).join('')}</div>`:'<p class="empty">Aún no hay fotos en este pante.</p>'}
   <p class="note">Las fotos se reducen para ocupar poco espacio. ${srvUrl()?'Al enviarlas quedan en Google Drive y en el teléfono solo se guarda una copia pequeña.':'Se exportan en el paquete ZIP y en el informe.'}</p>`;
 }
+function vCambioN(m){
+  if(m.ejemplo)return '';
+  if(!S.camN||S.camN.id!==m.id)return `<div class="card" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Plantas monitoreadas: ${m.n}</b><div class="meta">${Math.ceil(m.n/5)} por foco</div></div><button class="btn" data-act="camN">Cambiar</button></div>`;
+  const n2=S.camN.n,modo=S.camN.modo;const ok=n2>=5&&n2<=500&&n2!==m.n;const r=ok?mapaPlantas(m,n2,modo):null;const t2=Math.ceil(n2/5);
+  return `<div class="card" style="margin-top:14px"><b>Cambiar el número de plantas</b>
+  <label class="f" for="camN">Plantas monitoreadas</label><div class="row"><input class="i" id="camN" type="number" inputmode="numeric" min="5" max="500" value="${n2}"><div style="display:flex;gap:8px">${[35,50].map(x=>`<button type="button" class="btn" data-act="camN-n" data-n="${x}" style="flex:1">${x}</button>`).join('')}</div></div>
+  ${n2<m.n?`<fieldset style="margin-top:10px"><legend class="f">¿Qué plantas se revisaron?</legend><div class="cks" style="grid-template-columns:1fr">
+    <label><input type="radio" name="camM" value="foco" ${modo==='foco'?'checked':''}>Las primeras ${t2} de cada foco</label>
+    <label><input type="radio" name="camM" value="primeras" ${modo==='primeras'?'checked':''}>Las primeras ${n2} plantas seguidas</label></div></fieldset>`:''}
+  ${r?`<p class="note">${n2<m.n?`Quedan ${n2} plantas, ${t2} por foco. Se quitan las plantas ${rangos(r.quita)} de la numeración actual.`:`Quedan ${n2} plantas, ${t2} por foco. Las plantas ya registradas se mueven a su mismo foco.`}</p>
+  ${r.conDatos.length?`<p class="note" style="color:var(--red);font-weight:600">Atención: las plantas ${rangos(r.conDatos)} tienen plagas registradas y se perderán.</p>`:''}`:''}
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="camN-no">Cancelar</button><button class="btn pri" data-act="camN-si" ${ok?'':'disabled'}>Aplicar cambio</button></div></div>`;
+}
 function vResumen(m){
   const c=conteo(m);const ps=activas().filter(p=>aplica(m,p));const T=tripsProm(m);
   const rows=[...ps].sort((a,b)=>(c.tot[b.id]||0)-(c.tot[a.id]||0));
@@ -403,6 +428,7 @@ function vResumen(m){
   <div class="row"><div><label class="f" for="mSp">Semana del pante</label><input class="i" id="mSp" inputmode="numeric" data-mf="semP" value="${esc(m.semP)}"></div><div><label class="f" for="mCl">Clima</label><input class="i" id="mCl" data-mf="clima" value="${esc(m.clima)}"></div></div>
   <div class="row"><div><label class="f" for="mRe">Realizado por</label><input class="i" id="mRe" data-mf="realizado" value="${esc(m.realizado)}"></div><div><label class="f" for="mSu">Supervisor</label><input class="i" id="mSu" data-mf="supervisor" value="${esc(m.supervisor)}"></div></div>
   <label class="f" for="mOb">Observaciones</label><textarea class="i" id="mOb" data-mf="obs">${esc(m.obs)}</textarea>
+  ${vCambioN(m)}
   <div style="margin-top:14px">${m.cerrado?`<button class="btn full" data-act="reabrir">Reabrir monitoreo</button>`:`<button class="btn pri full" data-act="finalizar">${srvUrl()&&!m.ejemplo?'Finalizar y enviar':'Finalizar y registrar hora fin'}</button>`}</div>
   ${srvUrl()&&!m.ejemplo?`<p class="note">${m.cerrado?(m.env&&!m.dirty?'Enviado al servidor el '+esc(new Date(m.env).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'.':'Pendiente de enviar al servidor.'):'Se envía al servidor al finalizar. Si lo reabre y cambia algo, se vuelve a enviar al finalizar.'}</p>`:''}
   <h2>Exportar este pante</h2>
@@ -536,6 +562,14 @@ document.addEventListener('click',e=>{
   else if(a==='tr'){const i=+b.dataset.i,j=+b.dataset.j;m.trips[i][j]=Math.max(0,(+m.trips[i][j]||0)+(+b.dataset.d));touch(m)}
   else if(a==='finalizar'){m.hf=ahora();m.cerrado=true;touch(m);toast('Monitoreo finalizado a las '+m.hf);save();render();sync();return}
   else if(a==='reabrir'){m.cerrado=false}
+  else if(a==='camN'){S.camN={id:m.id,n:m.n===50?35:50,modo:'foco'}}
+  else if(a==='camN-n'){S.camN.n=+b.dataset.n}
+  else if(a==='camN-no'){S.camN=null}
+  else if(a==='camN-si'){const n2=S.camN.n;const {map,conDatos}=mapaPlantas(m,n2,S.camN.modo);
+    if(conDatos.length&&!b.dataset.armed)return arm(b,()=>{});
+    const pl={};for(const i in map)if(map[i]!=null&&(m.plantas[i]||[]).length)pl[map[i]]=m.plantas[i];
+    m.plantas=pl;m.rev=[...new Set(m.rev.map(i=>map[i]).filter(x=>x!=null))].sort((x,y)=>x-y);m.n=n2;S.pl=Math.min(S.pl||1,n2);S.camN=null;touch(m);save();render();
+    toast('Ahora el monitoreo tiene '+n2+' plantas'+(m.cerrado&&srvUrl()?'; se envía la corrección':''));if(m.cerrado)sync();return}
   else if(a==='del-mon'){return arm(b,()=>{m.fotos.forEach(f=>{delF(f.id);delF(f.id+'_t')});S.mons=S.mons.filter(x=>x!==m);S.view='inicio';save();render();toast('Monitoreo eliminado del teléfono')})}
   else if(a==='del-foto'){return arm(b,()=>{delF(b.dataset.id);delF(b.dataset.id+'_t');m.fotos=m.fotos.filter(f=>f.id!==b.dataset.id);touch(m);save();render()})}
   else if(a==='del-etapa'){return arm(b,()=>{S.cfg.etapas.splice(+b.dataset.i,1);save();render()})}
@@ -575,6 +609,8 @@ document.addEventListener('change',async e=>{
     save();render();toast(n+' monitoreos importados')}catch(err){toast('El archivo no es un respaldo válido')}}
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='camN'&&S.camN){S.camN.n=parseInt(e.target.value,10)||0;clearTimeout(S._camT);S._camT=setTimeout(()=>{render();const i=$('#camN');if(i){i.focus();i.setSelectionRange?.(9,9)}},700);return}
+  if(e.target.name==='camM'&&S.camN){S.camN.modo=e.target.value;render();return}
   const t=e.target;const m=cur();
   if(t.dataset.mf&&m){m[t.dataset.mf]=t.dataset.mf==='semP'?t.value.replace(/\D/g,''):t.value;touch(m);save()}
   else if(t.dataset.fd&&m){const f=m.fotos.find(x=>x.id===t.dataset.fd);if(f){f.desc=t.value;if(f.up)f.dd=true;touch(m);save()}}
