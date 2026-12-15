@@ -92,7 +92,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar i{display:block;height:100%;background:var(--mora2)}
 .ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .ph figure{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.ph a{display:block}
+.ph .phb{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.vis{position:fixed;inset:0;z-index:2000;background:#140b14;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}
+.vis .vb{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.vis .vb span{flex:1;font-size:14px;opacity:.85}
+.vis button,.vis a{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;font:600 15px Barlow,sans-serif;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
+.vis .st{position:relative;display:grid;place-items:center;min-height:0;padding:0 8px}
+.vis .st img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.vis .st .nv{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;width:52px;height:64px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
+.vis .st .nv.a{left:8px}.vis .st .nv.s{right:8px}
+.vis .st .cg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:14px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:99px}
+.vis .pie{padding:10px 16px calc(14px + env(safe-area-inset-bottom));font-size:15px;line-height:1.4;text-align:center}
 .ph img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--line)}
 .ph figcaption{padding:8px 10px;font-size:14px}
 h2.hh{display:flex;align-items:center;gap:8px;margin-top:30px}
@@ -419,8 +429,25 @@ function resumen(m){
 function fotosHTML(p,w){
   const fs=X.fotos.filter(f=>f.pante===p&&f.wk===w);
   if(!fs.length)return '<p class="empty">Sin fotos registradas esta semana.</p>';
-  return `<div class="ph">${fs.map(f=>`<figure><a href="https://drive.google.com/file/d/${encodeURIComponent(f.archivo)}/view" target="_blank" rel="noopener"><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w600" alt="Foto del pante ${esc(p)}${f.desc?': '+esc(f.desc):''}" loading="lazy"></a><figcaption><b>Pante ${esc(p)}</b> · ${esc(fF(f.fecha))}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`;
+  return `<div class="ph">${fs.map(f=>`<figure><button type="button" class="phb" data-foto="${esc(f.archivo)}" aria-label="Ver foto en grande"><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w600" alt="Foto del pante ${esc(p)}${f.desc?': '+esc(f.desc):''}" loading="lazy"></button><figcaption><b>Pante ${esc(p)}</b> · ${esc(fF(f.fecha))}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`;
 }
+/* visor de fotos dentro del tablero: trae la foto completa por el servidor, así no hace falta permiso en Drive */
+const FOTO=new Map();
+async function fotoGrande(ar){if(FOTO.has(ar))return FOTO.get(ar);const r=await api('foto',{archivo:ar});const u='data:'+r.mime+';base64,'+r.data;FOTO.set(ar,u);return u}
+function verFoto(ar){
+  const lista=X.fotos.filter(f=>f.archivo&&[...document.querySelectorAll('[data-foto]')].some(b=>b.dataset.foto===f.archivo));
+  let i=Math.max(0,lista.findIndex(f=>f.archivo===ar));let el=$('#vis');if(!el){el=document.createElement('div');el.id='vis';el.className='vis';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  const pinta=async()=>{const f=lista[i];const prev=document.querySelector(`[data-foto="${CSS.escape(f.archivo)}"] img`);
+    el.innerHTML=`<div class="vb"><span>Pante ${esc(f.pante)} · ${fF(f.fecha)}${lista.length>1?` · ${i+1} de ${lista.length}`:''}</span><a id="visD" aria-disabled="true">Descargar</a><button data-vis="x" aria-label="Cerrar">✕</button></div>
+    <div class="st"><img id="visI" alt="${esc(f.desc||'Foto del pante '+f.pante)}" src="${prev&&prev.complete&&prev.naturalWidth?prev.src:''}">${lista.length>1?'<button class="nv a" data-vis="-1" aria-label="Foto anterior">‹</button><button class="nv s" data-vis="1" aria-label="Foto siguiente">›</button>':''}<span class="cg" id="visC">Cargando foto completa…</span></div>
+    <div class="pie">${f.desc?esc(f.desc):'<span style="opacity:.6">Sin descripción</span>'}</div>`;
+    try{const u=await fotoGrande(f.archivo);if(lista[i]!==f||!el.isConnected)return;$('#visI').src=u;const d=$('#visD');d.href=u;d.download=`Pante_${safe(f.pante)}_${f.fecha}_${i+1}.jpg`;d.removeAttribute('aria-disabled');$('#visC').remove()}
+    catch(e){const c=$('#visC');if(c)c.textContent='No se pudo cargar la foto completa: '+e.message}};
+  el.onclick=e=>{const b=e.target.closest('[data-vis]');if(!b){if(e.target===el||e.target.classList.contains('st'))cerrarFoto();return}const v=b.dataset.vis;if(v==='x')return cerrarFoto();i=(i+ +v+lista.length)%lista.length;pinta()};
+  verFoto.key=e=>{if(e.key==='Escape')cerrarFoto();else if(e.key==='ArrowRight'&&lista.length>1){i=(i+1)%lista.length;pinta()}else if(e.key==='ArrowLeft'&&lista.length>1){i=(i-1+lista.length)%lista.length;pinta()}};
+  addEventListener('keydown',verFoto.key);document.body.style.overflow='hidden';pinta();
+}
+function cerrarFoto(){const el=$('#vis');if(el)el.remove();removeEventListener('keydown',verFoto.key);document.body.style.overflow=''}
 function historial(p,w){
   const h=X.apl.filter(a=>a.pante===p).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   if(!h.length)return '<p class="empty">Aún no hay aplicaciones registradas en este pante.</p>';
@@ -582,6 +609,7 @@ async function cargar(silencio){
   catch(e){if(!T.token){render.msg=e.message;render()}else if(!silencio){toast(e.message);if(!D)$('#app').innerHTML=header()+`<main class="wrap"><p class="err">${esc(e.message)}</p><button class="btn" data-act="recargar">Reintentar</button></main>`}}
 }
 document.addEventListener('click',async e=>{
+  const fo=e.target.closest('[data-foto]');if(fo){verFoto(fo.dataset.foto);return}
   const kb=e.target.closest('[data-k]');if(kb){V.pk=kb.dataset.k;render();return}
   const pr=e.target.closest('tr[data-p],button[data-p]');if(pr){abrir(pr.dataset.p);return}
   const sw=e.target.closest('[data-wi]');if(sw&&!sw.disabled){const i=+sw.dataset.wi;if(i>=0&&i<X.weeks.length){V.wi=i;V.edit=null;render()}return}
