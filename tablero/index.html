@@ -97,8 +97,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .vis .vb{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
 .vis .vb span{flex:1;font-size:14px;opacity:.85}
 .vis button,.vis a{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;font:600 15px Barlow,sans-serif;cursor:pointer;text-decoration:none;display:inline-grid;place-items:center}
-.vis .st{position:relative;display:grid;place-items:center;min-height:0;padding:0 8px}
-.vis .st img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.vis .st{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.vis .st.mv{cursor:grabbing}
+.vis .st img{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;border-radius:4px;will-change:transform}
+.vis .zm{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.vis .zm button{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);font-size:22px;padding:0;width:46px}
+.vis .zm button.aj{font-size:13px}
 .vis .st .nv{position:absolute;top:50%;transform:translateY(-50%);font-size:34px;width:52px;height:64px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25)}
 .vis .st .nv.a{left:8px}.vis .st .nv.s{right:8px}
 .vis .st .cg{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:14px;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:99px}
@@ -437,17 +441,52 @@ async function fotoGrande(ar){if(FOTO.has(ar))return FOTO.get(ar);const r=await 
 function verFoto(ar){
   const lista=X.fotos.filter(f=>f.archivo&&[...document.querySelectorAll('[data-foto]')].some(b=>b.dataset.foto===f.archivo));
   let i=Math.max(0,lista.findIndex(f=>f.archivo===ar));let el=$('#vis');if(!el){el=document.createElement('div');el.id='vis';el.className='vis';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
-  const pinta=async()=>{const f=lista[i];const prev=document.querySelector(`[data-foto="${CSS.escape(f.archivo)}"] img`);
+  /* zoom: z=1 muestra la foto completa; se acerca con dos dedos, doble toque, rueda o botones, y se mueve arrastrando */
+  const Z={z:1,x:0,y:0,w:0,h:0};const ZMAX=6;
+  const st=()=>$('#vis .st'),im=()=>$('#visI');
+  const fit=()=>{const S=st(),I=im();if(!S||!I||!Z.w)return 1;const pad=S.clientWidth<600?8:24;return Math.min((S.clientWidth-pad*2)/Z.w,(S.clientHeight-pad*2)/Z.h)};
+  const aplica=()=>{const S=st(),I=im();if(!S||!I||!Z.w)return;const s=fit()*Z.z,W=Z.w*s,H=Z.h*s,SW=S.clientWidth,SH=S.clientHeight;
+    Z.x=W<=SW?(SW-W)/2:Math.min(0,Math.max(SW-W,Z.x));Z.y=H<=SH?(SH-H)/2:Math.min(0,Math.max(SH-H,Z.y));
+    I.style.width=Z.w+'px';I.style.height=Z.h+'px';I.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${s})`;
+    const r=$('#visR');if(r)r.disabled=Z.z<=1.001;const mas=$('#visM');if(mas)mas.disabled=Z.z>=ZMAX-.001;const men=$('#visN');if(men)men.disabled=Z.z<=1.001;
+    el.querySelectorAll('.nv').forEach(b=>b.style.display=Z.z>1.001?'none':'')};
+  const zoomEn=(nz,cx,cy)=>{const S=st();if(!S)return;nz=Math.min(ZMAX,Math.max(1,nz));if(cx==null){cx=S.clientWidth/2;cy=S.clientHeight/2}
+    const s0=fit()*Z.z,s1=fit()*nz;Z.x=cx-(cx-Z.x)*s1/s0;Z.y=cy-(cy-Z.y)*s1/s0;Z.z=nz;aplica()};
+  const medir=()=>{const I=im();if(I&&I.naturalWidth){Z.w=I.naturalWidth;Z.h=I.naturalHeight;aplica()}};
+  const pinta=async()=>{const f=lista[i];const prev=document.querySelector(`[data-foto="${CSS.escape(f.archivo)}"] img`);Z.z=1;Z.w=0;
     el.innerHTML=`<div class="vb"><span>Pante ${esc(f.pante)} · ${fF(f.fecha)}${lista.length>1?` · ${i+1} de ${lista.length}`:''}</span><a id="visD" aria-disabled="true">Descargar</a><button data-vis="x" aria-label="Cerrar">✕</button></div>
-    <div class="st"><img id="visI" alt="${esc(f.desc||'Foto del pante '+f.pante)}" src="${prev&&prev.complete&&prev.naturalWidth?prev.src:''}">${lista.length>1?'<button class="nv a" data-vis="-1" aria-label="Foto anterior">‹</button><button class="nv s" data-vis="1" aria-label="Foto siguiente">›</button>':''}<span class="cg" id="visC">Cargando foto completa…</span></div>
+    <div class="st"><img id="visI" draggable="false" alt="${esc(f.desc||'Foto del pante '+f.pante)}">${lista.length>1?'<button class="nv a" data-vis="-1" aria-label="Foto anterior">‹</button><button class="nv s" data-vis="1" aria-label="Foto siguiente">›</button>':''}
+    <div class="zm"><button id="visM" data-vis="z+" aria-label="Acercar">+</button><button id="visN" data-vis="z-" aria-label="Alejar">−</button><button id="visR" class="aj" data-vis="z0" aria-label="Ver la foto completa">Ajustar</button></div><span class="cg" id="visC">Cargando foto completa…</span></div>
     <div class="pie">${f.desc?esc(f.desc):'<span style="opacity:.6">Sin descripción</span>'}</div>`;
-    try{const u=await fotoGrande(f.archivo);if(lista[i]!==f||!el.isConnected)return;$('#visI').src=u;const d=$('#visD');d.href=u;d.download=`Pante_${safe(f.pante)}_${f.fecha}_${i+1}.jpg`;d.removeAttribute('aria-disabled');$('#visC').remove()}
+    const I=im();I.onload=medir;if(prev&&prev.complete&&prev.naturalWidth)I.src=prev.src;
+    try{const u=await fotoGrande(f.archivo);if(lista[i]!==f||!el.isConnected)return;
+      /* al cambiar la miniatura por la foto completa se conserva el acercamiento */
+      I.onload=medir;I.src=u;
+      const d=$('#visD');d.href=u;d.download=`Pante_${safe(f.pante)}_${f.fecha}_${i+1}.jpg`;d.removeAttribute('aria-disabled');const c=$('#visC');if(c)c.remove()}
     catch(e){const c=$('#visC');if(c)c.textContent='No se pudo cargar la foto completa: '+e.message}};
-  el.onclick=e=>{const b=e.target.closest('[data-vis]');if(!b){if(e.target===el||e.target.classList.contains('st'))cerrarFoto();return}const v=b.dataset.vis;if(v==='x')return cerrarFoto();i=(i+ +v+lista.length)%lista.length;pinta()};
-  verFoto.key=e=>{if(e.key==='Escape')cerrarFoto();else if(e.key==='ArrowRight'&&lista.length>1){i=(i+1)%lista.length;pinta()}else if(e.key==='ArrowLeft'&&lista.length>1){i=(i-1+lista.length)%lista.length;pinta()}};
+  const ir=d=>{if(lista.length<2)return;i=(i+d+lista.length)%lista.length;pinta()};
+  el.onclick=e=>{const b=e.target.closest('[data-vis]');if(!b)return;const v=b.dataset.vis;
+    if(v==='x')return cerrarFoto();if(v==='z+')return zoomEn(Z.z*1.6);if(v==='z-')return zoomEn(Z.z/1.6);if(v==='z0'){Z.z=1;return aplica()}ir(+v)};
+  /* gestos */
+  const P=new Map();let g=null,tap=0;
+  const loc=e=>{const r=st().getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  el.onpointerdown=e=>{const S=st();if(!S||!S.contains(e.target)||e.target.closest('button'))return;try{S.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,loc(e));S.classList.add('mv');
+    if(P.size===2){const [a,b]=[...P.values()];g={t:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:Z.z}}
+    else if(P.size===1){const [x,y]=loc(e);g={t:'pan',x0:x,y0:y,zx:Z.x,zy:Z.y,mov:0};
+      const ahora=Date.now();if(ahora-tap<300){zoomEn(Z.z>1.2?1:2.5,x,y);tap=0;g=null}else tap=ahora}};
+  el.onpointermove=e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,loc(e));
+    if(g.t==='pinch'&&P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomEn(g.z*d/g.d,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+    else if(g.t==='pan'){const [x,y]=P.get(e.pointerId);g.mov=Math.max(g.mov,Math.hypot(x-g.x0,y-g.y0));if(Z.z>1.001){Z.x=g.zx+x-g.x0;Z.y=g.zy+y-g.y0;aplica()}else g.dx=x-g.x0}};
+  const fin=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const S=st();if(S&&!P.size)S.classList.remove('mv');
+    if(g&&g.t==='pan'&&Z.z<=1.001&&Math.abs(g.dx||0)>60&&g.mov>60){const d=g.dx<0?1:-1;g=null;return ir(d)}
+    if(P.size===1&&g&&g.t==='pinch'){const [p]=[...P.values()];g={t:'pan',x0:p[0],y0:p[1],zx:Z.x,zy:Z.y,mov:99}}else if(!P.size)g=null};
+  el.onpointerup=fin;el.onpointercancel=fin;
+  el.onwheel=e=>{if(!st()||!st().contains(e.target))return;e.preventDefault();const [x,y]=loc(e);zoomEn(Z.z*Math.exp(-e.deltaY*.0018),x,y)};
+  verFoto.rz=()=>aplica();addEventListener('resize',verFoto.rz);
+  verFoto.key=e=>{if(e.key==='Escape')cerrarFoto();else if(e.key==='ArrowRight')ir(1);else if(e.key==='ArrowLeft')ir(-1);else if(e.key==='+'||e.key==='=')zoomEn(Z.z*1.6);else if(e.key==='-')zoomEn(Z.z/1.6);else if(e.key==='0'){Z.z=1;aplica()}};
   addEventListener('keydown',verFoto.key);document.body.style.overflow='hidden';pinta();
 }
-function cerrarFoto(){const el=$('#vis');if(el)el.remove();removeEventListener('keydown',verFoto.key);document.body.style.overflow=''}
+function cerrarFoto(){const el=$('#vis');if(el)el.remove();removeEventListener('keydown',verFoto.key);removeEventListener('resize',verFoto.rz);document.body.style.overflow=''}
 function historial(p,w){
   const h=X.apl.filter(a=>a.pante===p).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   if(!h.length)return '<p class="empty">Aún no hay aplicaciones registradas en este pante.</p>';
