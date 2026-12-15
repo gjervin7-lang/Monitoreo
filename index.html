@@ -142,6 +142,13 @@ textarea.i{min-height:80px}
 h2{font-size:24px;margin:22px 0 6px}
 h2:first-child{margin-top:4px}
 .note{font-size:14px;color:var(--mut)}
+.clc .clh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.clc .clh span{color:var(--mut);font-size:15px}
+.clr{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px}
+.rg{display:inline-block;min-width:54px;text-align:center;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:600}
+.rg.r1{background:light-dark(#fbf0d2,#3a2f12);color:light-dark(#835600,#f0c869)}
+.rg.r2{background:light-dark(#fbe1e1,#3d1718);color:light-dark(#a3191e,#f19a9c)}
+.clav{margin-top:10px;border:1px solid light-dark(#9cc7e4,#2c5470);background:light-dark(#eaf4fb,#14232e);border-radius:10px;padding:8px 10px;font-size:15px}
 .cfg .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .cfg .ck{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}
 .cfg .ck input{width:22px;height:22px}
@@ -326,6 +333,17 @@ function syncTxt(){
   if(det)return 'Pendiente de enviar: '+det;
   return 'Todo enviado'+(S.lastSync?' · última vez '+new Date(S.lastSync).toLocaleString('es-GT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
 }
+function vClima(){
+  const c=S.clima;if(!c||!c.dias)return '';const h=hoy();const d=c.dias.find(x=>x.f===h);if(!d)return '';const m=c.dias.find(x=>x.f>h);
+  const ll=x=>x.ll>=0.1?String(x.ll).replace('.',',')+' mm de lluvia':'sin lluvia';
+  const QUE=['Botrytis: revise flores y frutos.','Ácaros: revise el envés de las hojas.','Trips: revise las flores.'];
+  const rs=d.r.map((v,i)=>[v,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+  const lav=c.lluvia&&c.lluvia.aviso&&Date.now()-(S.climaT||0)<6*36e5;
+  return `<div class="card clc"><div class="clh"><b>Clima hoy</b><span>${Math.round(d.tn)}–${Math.round(d.tx)} °C · ${ll(d)} · humedad ${d.hr} %</span></div>
+  ${rs.map(([v,i])=>`<div class="clr"><span class="rg r${v}">${v===2?'Alto':'Medio'}</span>${QUE[i]}</div>`).join('')}
+  ${lav?`<div class="clav">Lluvia en las próximas ${c.lluvia.horas} horas: ${String(c.lluvia.mm).replace('.',',')} mm${c.lluvia.desde?', desde las '+c.lluvia.desde:''}. Considere posponer aplicaciones foliares.</div>`:''}
+  <p class="note" style="margin:8px 0 0">${m?`Mañana: ${Math.round(m.tn)}–${Math.round(m.tx)} °C, ${ll(m)}${m.r.some(v=>v===2)?' · riesgo alto de '+m.r.map((v,i)=>v===2?['botrytis','ácaros','trips'][i]:'').filter(Boolean).join(' y '):''}. `:''}Pronóstico de Open-Meteo.</p></div>`;
+}
 function vSync(){
   if(!srvUrl())return '';
   if(!S.srv.token)return `<div class="card sync"><div><b>Sin sesión en el servidor</b><div class="meta">Ingrese con su usuario para enviar monitoreos, fotos y aplicaciones.</div></div><button class="btn mor" data-act="go-ingreso">Ingresar</button></div>`;
@@ -341,6 +359,7 @@ function vInicio(){
   const ms=[...S.mons].sort((a,b)=>(b.fecha+b.hi).localeCompare(a.fecha+a.hi));
   return `<div class="memb"><img src="${LOGO}" alt="Berry Natural"><b>Berry Natural, S.A.</b><span>Finca El Porvenir · Barberena, Santa Rosa</span></div>`+top('Monitoreo de plagas','Registro BPA 18 · '+S.cfg.producto)+`<main class="wrap">
   ${vSync()}
+  ${vClima()}
   <button class="btn pri full" data-act="go-nuevo" style="font-size:19px;min-height:56px">+ Nuevo monitoreo de pante</button>
   <button class="btn full" data-act="go-apl" style="margin-top:10px;color:var(--leaf)">${SPR}<span style="color:var(--ink)">Aplicaciones de productos</span></button>
   <button class="btn full" data-instalar style="margin-top:10px;color:var(--mora2)" ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Instalar en este teléfono</button>
@@ -691,7 +710,7 @@ async function sync(manual){
   if(!navigator.onLine){if(manual)toast('Sin conexión. Se enviará cuando haya señal.');return}
   syncing=true;S.syncErr='';syncPintar();let n=0;
   try{
-    try{const c=await api('catalogo');S.cat={pantes:c.pantes,tipos:c.tipos,t:Date.now()};save()}catch(e){if(!S.srv.token)throw e}
+    try{const c=await api('catalogo');S.cat={pantes:c.pantes,tipos:c.tipos,t:Date.now()};if('clima' in c){S.clima=c.clima;S.climaT=Date.now()}save()}catch(e){if(!S.srv.token)throw e}
     for(const m of S.mons.filter(x=>!x.ejemplo&&x.cerrado&&(x.dirty||!x.env))){
       m.dirty=false;await api('guardarMonitoreo',{m:payload(m)}).catch(e=>{m.dirty=true;throw e});m.env=Date.now();save();n++}
     for(const m of S.mons.filter(x=>!x.ejemplo&&x.cerrado)){

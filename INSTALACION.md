@@ -123,6 +123,21 @@ También se puede pegar la URL a mano: en la app, en **Configuración → Servid
 
 ---
 
+## 9. Clima y riesgo (opcional)
+
+El servidor consulta el clima de la finca en [Open-Meteo](https://open-meteo.com), lo guarda en la hoja **Clima** y calcula un riesgo diario (bajo, medio o alto) de botrytis, ácaros y trips. El tablero muestra el pronóstico de 6 días y la lluvia semanal; la app de campo, un aviso con el clima de hoy.
+
+1. Con el código nuevo pegado, recargá la hoja de cálculo y usá **Monitoreo MIP → Clima: activar actualización diaria**.
+2. La primera vez Google pide autorizar **"Conectarse a un servicio externo"**: aceptalo (es la consulta a Open-Meteo).
+3. Se crean las hojas **Clima** (un renglón por día, con los últimos 92 días) y **Ajustes clima** (ubicación y umbrales), y una actualización automática cada día a las 5 a. m.
+4. Publicá una versión nueva del servidor (sección siguiente) para que el tablero y la app reciban el clima.
+
+**Ajustes clima**: cada umbral tiene su explicación. Cambiá el valor en la columna **Valor** y el tablero lo usa en la siguiente carga, también para los días pasados. Los valores iniciales son de referencia: conviene ajustarlos comparando con lo que se ve en campo.
+
+**Límites**: son datos de un modelo meteorológico para la zona, no de una estación en la finca. El servicio gratuito de Open-Meteo es para uso no comercial; para uso comercial tiene un plan de pago, y su clave se pone en **CLAVE_API**. Si Open-Meteo no responde (por ejemplo, porque se agotó el límite diario de consultas), el tablero sigue mostrando los últimos datos guardados y vuelve a intentar más tarde.
+
+---
+
 ## Cuando haya una versión nueva del código del servidor
 
 1. Pegá el código nuevo en el editor de Apps Script y guardá.

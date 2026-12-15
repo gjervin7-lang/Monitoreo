@@ -65,6 +65,36 @@ File.prototype = { getId() { return this.id; }, getUrl() { return 'https://drive
 function Blob(bytes, mime, name) { this.bytes = toBuf(bytes); this.mime = mime; this.name = name; }
 Blob.prototype = { getBytes() { return signed(this.bytes); }, getContentType() { return this.mime; }, getDataAsString() { return this.bytes.toString('utf8'); } };
 
+/* Imitación de Open-Meteo: mismo formato que /v1/forecast con datos horarios inventados pero creíbles.
+   SIM_OPENMETEO=429 simula el límite diario agotado. */
+function openMeteo(url) {
+  if (process.env.SIM_OPENMETEO === '429') return { code: 429, body: { error: true, reason: 'Daily API request limit exceeded. Please try again tomorrow.' } };
+  const q = new URL(url).searchParams;
+  const pasado = +q.get('past_days') || 0, futuro = +q.get('forecast_days') || 7;
+  const p = n => String(n).padStart(2, '0');
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const time = [], t = [], hr = [], ll = [], pp = [];
+  const rnd = s => { const x = Math.sin(s * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  for (let d = -pasado; d < futuro; d++) {
+    const dia = new Date(hoy.getTime() + d * 864e5), sd = Math.floor(dia.getTime() / 864e5);
+    const lluvioso = rnd(sd) < 0.22, calor = rnd(sd + 7) * 3.5;
+    for (let h = 0; h < 24; h++) {
+      time.push(dia.getFullYear() + '-' + p(dia.getMonth() + 1) + '-' + p(dia.getDate()) + 'T' + p(h) + ':00');
+      const ciclo = Math.cos((h - 14) / 24 * 2 * Math.PI);
+      const temp = 20 + calor + 5.5 * ciclo + (lluvioso ? -2.5 : 0);
+      t.push(Math.round(temp * 10) / 10);
+      hr.push(Math.max(30, Math.min(100, Math.round((lluvioso ? 88 : 72) - 20 * ciclo + rnd(sd * 24 + h) * 6))));
+      const llh = lluvioso && h >= 13 && h <= 19 ? Math.round(rnd(sd + h) * 30) / 10 : 0;
+      ll.push(llh); pp.push(d < 0 ? null : lluvioso ? 60 + Math.round(rnd(sd + h) * 30) : Math.round(rnd(sd + h) * 15));
+    }
+  }
+  return { code: 200, body: { latitude: +q.get('latitude'), longitude: +q.get('longitude'), timezone: q.get('timezone'),
+    hourly_units: { time: 'iso8601', temperature_2m: '°C', relative_humidity_2m: '%', precipitation: 'mm', precipitation_probability: '%' },
+    hourly: { time, temperature_2m: t, relative_humidity_2m: hr, precipitation: ll, precipitation_probability: pp } } };
+}
+const consultas = [];
+const triggers = [];
+
 const props = {}; const cache = new Map();
 const g = {
   SpreadsheetApp: { getActiveSpreadsheet: () => SS, getUi: () => chain, newDataValidation: () => chain },
@@ -84,7 +114,13 @@ const g = {
   Session: { getScriptTimeZone: () => 'America/Guatemala' },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), remove: k => cache.delete(k) }) },
-  LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+  LockService: { getScriptLock: () => ({ waitLock() {}, tryLock() { return true; }, releaseLock() {} }) },
+  UrlFetchApp: { fetch: url => { consultas.push(url); const r = openMeteo(url); return { getResponseCode: () => r.code, getContentText: () => JSON.stringify(r.body) }; } },
+  ScriptApp: {
+    getProjectTriggers: () => triggers.slice(),
+    deleteTrigger: t => { triggers.splice(triggers.indexOf(t), 1); },
+    newTrigger: fn => { const t = { fn, getHandlerFunction: () => fn }; const b = { timeBased: () => b, everyDays: n => (t.dias = n, b), atHour: h => (t.hora = h, b), create: () => (triggers.push(t), t) }; return b; }
+  },
   ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ s, setMimeType() { return this; }, getContent() { return this.s; } }) },
   Logger: { log: console.log }, console
 };
@@ -106,7 +142,7 @@ if (ESTADO && fs.existsSync(ESTADO)) {
 } else {
   g.configurar();
 }
-module.exports = { g, SS, files, guardarEstado };
+module.exports = { g, SS, files, guardarEstado, consultas, triggers, props };
 
 if (require.main === module) {
   http.createServer((req, res) => {

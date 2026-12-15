@@ -112,6 +112,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 h2.hh{display:flex;align-items:center;gap:8px;margin-top:30px}
 .dt{color:var(--mut);font-size:14px;white-space:nowrap;margin-left:4px}
 .scroll{overflow-x:auto}
+/* clima y riesgo */
+.cl{border-collapse:collapse;width:100%;min-width:540px;font-size:15px}
+.cl th,.cl td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.cl th{font-weight:600}.cl th small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.cl td:first-child,.cl th:first-child{text-align:left;color:var(--mut);position:sticky;left:0;background:var(--bg);font-weight:400}
+.cl tr.rk td{padding:5px 8px}
+.rg{display:inline-block;min-width:60px;padding:3px 9px;border-radius:999px;font-size:13px;font-weight:600}
+.rg.r0{background:light-dark(#e3f3e8,#18321f);color:light-dark(#1f6b36,#8fd6a2)}
+.rg.r1{background:light-dark(#fbf0d2,#3a2f12);color:light-dark(#835600,#f0c869)}
+.rg.r2{background:light-dark(#fbe1e1,#3d1718);color:light-dark(#a3191e,#f19a9c)}
+.cl-av{border:1px solid light-dark(#9cc7e4,#2c5470);background:light-dark(#eaf4fb,#14232e);border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:15px}
+.cl-sem{font-size:15px;margin:10px 0 4px}
+.cl-pie{font-size:13px;color:var(--mut);margin:6px 0 0}
 .hist td.n{width:1%;white-space:nowrap;text-align:left}
 .hist tr.cw td{background:color-mix(in srgb,var(--leaf) 14%,transparent);font-weight:600}
 .hist tr.fut td{color:var(--mut)}
@@ -289,6 +302,41 @@ function color(k,v){const s=stops(k);if(v<=s[0][0])return hex(s[0][1]);for(let i
 const rgb=c=>`rgb(${c})`;
 const un=k=>esTrips(k)?'':'%';
 
+/* ---------- clima ---------- */
+const CLI=()=>D&&D.clima&&D.clima.activo&&D.clima.dias&&D.clima.dias.length?D.clima:null;
+const RN=['Bajo','Medio','Alto'],RIESGOS=['Botrytis','Ácaros','Trips'];
+const DSEM=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const r1=v=>Math.round(v*10)/10;
+function climaSemana(w){
+  const c=CLI();if(!c)return null;const ds=c.dias.filter(d=>d.f>=w&&d.f<=masDias(w,6)&&d.f<=c.hoy);if(!ds.length)return null;
+  return {n:ds.length,ll:r1(ds.reduce((a,d)=>a+d.ll,0)),tn:Math.round(Math.min(...ds.map(d=>d.tn))),tx:Math.round(Math.max(...ds.map(d=>d.tx))),
+    hr:Math.round(ds.reduce((a,d)=>a+d.hr,0)/ds.length),hm:ds.reduce((a,d)=>a+d.hm,0),alto:RIESGOS.map((_,i)=>ds.filter(d=>d.r[i]===2).length)};
+}
+function climaSemTxt(w){const s=climaSemana(w);if(!s)return '';const al=RIESGOS.map((n,i)=>s.alto[i]?`${n.toLowerCase()} ${s.alto[i]} ${s.alto[i]===1?'día':'días'}`:'').filter(Boolean);
+  return `Lluvia ${String(s.ll).replace('.',',')} mm · ${s.tn}–${s.tx} °C · humedad media ${s.hr} %${al.length?' · riesgo alto: '+al.join(', '):''}${s.n<7?' (hasta hoy)':''}`}
+function porque(d,i){const p=D.clima.p||{};
+  if(i===0)return `${d.hm} h con humedad de 90 % o más entre ${p.BOTRYTIS_T_MIN} y ${p.BOTRYTIS_T_MAX} °C${d.ll>=p.BOTRYTIS_LLUVIA_MM?' y lluvia de '+d.ll+' mm':''}`;
+  return i===1?`${d.ra} de los últimos 5 días calurosos y secos`:`${d.rt} de los últimos 7 días calurosos y secos`}
+const fHora=t=>{const d=new Date(t);return d.toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit',hour12:false})};
+function vClima(w){
+  const admin=T.rol==='admin';const c=CLI();
+  if(!c)return admin?`<h2>Clima y riesgo</h2><p class="sub">${D.clima&&D.clima.error?'No se pudo leer el clima ('+esc(D.clima.error)+'). ':''}Para activarlo, en la hoja de cálculo use el menú <b>Monitoreo MIP › Clima: activar actualización diaria</b>.</p>`:'';
+  const i0=c.dias.findIndex(d=>d.f>=c.hoy);const pr=i0<0?[]:c.dias.slice(i0,i0+6);const lv=c.lluvia||{};const p=c.p||{};
+  const viejo=!c.act||Date.now()-c.act>18*36e5;
+  const tabla=pr.length?`<div class="scroll"><table class="cl"><thead><tr><th></th>${pr.map((d,i)=>`<th>${i===0?'Hoy':DSEM[dParse(d.f).getUTCDay()]}<small>${fF(d.f).slice(0,5)}</small></th>`).join('')}</tr></thead><tbody>
+    <tr><td>Temperatura</td>${pr.map(d=>`<td>${Math.round(d.tn)}–${Math.round(d.tx)} °C</td>`).join('')}</tr>
+    <tr><td>Lluvia</td>${pr.map(d=>`<td>${d.ll>=0.1?String(d.ll).replace('.',',')+' mm':'—'}</td>`).join('')}</tr>
+    <tr><td>Humedad media</td>${pr.map(d=>`<td>${d.hr} %</td>`).join('')}</tr>
+    ${RIESGOS.map((n,i)=>`<tr class="rk"><td>${n}</td>${pr.map(d=>`<td><span class="rg r${d.r[i]}" title="${esc(porque(d,i))}">${RN[d.r[i]]}</span></td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>`:'<p class="empty">Sin pronóstico disponible.</p>';
+  const sem=climaSemTxt(w);
+  return `<h2>Clima y riesgo</h2>
+  ${lv.aviso?`<div class="cl-av" role="status"><b>Lluvia en las próximas ${lv.horas} horas:</b> ${String(lv.mm).replace('.',',')} mm${lv.prob!=null?', probabilidad '+lv.prob+' %':''}${lv.desde?', desde las '+lv.desde:''}. ${admin?'Una aplicación foliar podría lavarse antes de secar; conviene posponerla o usar adherente.':'Considere posponer aplicaciones foliares.'}</div>`:''}
+  ${tabla}
+  ${sem?`<p class="cl-sem"><b>Semana ${isoSem(w)}:</b> ${sem}</p>`:''}
+  <p class="cl-pie">Datos de Open-Meteo para la zona de la finca${c.act?' · actualizado '+fHora(c.act):''}.${admin?` Riesgo calculado con el clima: botrytis por horas con humedad de 90 % o más entre ${p.BOTRYTIS_T_MIN} y ${p.BOTRYTIS_T_MAX} °C (medio desde ${p.BOTRYTIS_HORAS_MEDIO} h, alto desde ${p.BOTRYTIS_HORAS_ALTO} h; la lluvia lo sube un nivel); ácaros por días secos con máxima de ${p.ACAROS_T_MAX} °C o más y humedad media de ${p.ACAROS_HR_MAX} % o menos; trips por días secos con máxima de ${p.TRIPS_T_MAX} °C o más. En computadora, pase el cursor sobre un nivel para ver el motivo. Los umbrales se cambian en la hoja «Ajustes clima».${viejo&&c.error?' Última consulta a Open-Meteo sin éxito: '+esc(c.error)+'.':''}`:''}</p>`;
+}
+
 /* ---------- vistas ---------- */
 function header(){
   return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}>Instalar</button><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
@@ -371,6 +419,7 @@ function vFinca(){
   <p class="sub">Del ${fF(w)} al ${fF(masDias(w,6))} · ${msW.length} de ${ps.length} pantes monitoreados</p>
   ${semanas(null)}
   <div class="acts"><button class="btn mor" data-act="pdf" ${msW.length?'':'disabled'}>Descargar resumen en PDF</button>${admin?`<button class="btn" data-act="mip" ${msW.length?'':'disabled'}>Excel MIP de la semana ${isoSem(w)}</button>`:''}</div>
+  ${vClima(w)}
   <h2>Mapa de la finca</h2>
   ${chips(keys)}
   <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con los pantes coloreados por ${esc(plagaN(k))}"></div><div class="lbl">Finca El Porvenir<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div></div>
@@ -498,6 +547,11 @@ function drawChart(p){
   const mx=esTrips(k)?Math.max(12,...nn)*1.1:Math.max(30,...nn)*1.15;const ml=40,mr=16,mt=16,mb=46;const pw=W-ml-mr,ph=H-mt-mb;
   const Xp=i=>ml+(n>1?i*pw/(n-1):pw/2),Y=v=>mt+ph-(v/mx)*ph;const step=esTrips(k)?(mx>20?5:2):(mx>60?20:10);
   let o='<defs>'+SPRSYM+'</defs>';for(let v=0;v<=mx;v+=step)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end">${v}${un(k)}</text>`;
+  const c=CLI();
+  if(c){const lw=X.weeks.map(w=>{const ds=c.dias.filter(d=>d.f>=w&&d.f<=masDias(w,6)&&d.f<=c.hoy);return ds.length?{ll:ds.reduce((a,d)=>a+d.ll,0),hr:Math.round(ds.reduce((a,d)=>a+d.hr,0)/ds.length),hm:ds.reduce((a,d)=>a+d.hm,0)}:null});
+    const lmx=Math.max(20,...lw.map(x=>x?x.ll:0));const bw=Math.max(5,Math.min(24,pw/Math.max(n,1)*.45));
+    lw.forEach((x,i)=>{if(!x)return;const bh=x.ll/lmx*ph*.4;o+=`<g class="llv"><title>Semana ${isoSem(X.weeks[i])}: lluvia ${String(r1(x.ll)).replace('.',',')} mm · humedad media ${x.hr} % · ${x.hm} h húmedas</title><rect x="${Xp(i)-bw/2}" y="${mt+ph-Math.max(bh,1)}" width="${bw}" height="${Math.max(bh,1)}" rx="2" fill="#4f9bd0" opacity=".38"/></g>`});
+    o+=`<rect x="${W-mr-226}" y="${mt-5}" width="14" height="10" rx="2" fill="#4f9bd0" opacity=".5"/><text x="${W-mr-207}" y="${mt+4}">lluvia semanal</text>`}
   const rel=tiposDe(k);
   X.weeks.forEach((w,i)=>{const a=X.apl.filter(x=>x.pante===p&&x.wk===w&&(!rel||rel.includes(x.tipo)));if(a.length)o+=`<g><title>${esc(a.map(x=>x.tipo+': '+x.producto+' ('+fF(x.fecha)+')').join(' · '))}</title><use href="#spr" x="${Xp(i)-10}" y="${H-mb+8}" width="20" height="20"/></g>`});
   const every=Math.ceil(n/(W/48));X.weeks.forEach((w,i)=>{if(i%every===0||i===V.wi)o+=`<text x="${Xp(i)}" y="${H-mb+44}" text-anchor="middle" ${i===V.wi?'font-weight="700"':''}>S${isoSem(w)}</text>`});
@@ -613,7 +667,7 @@ function pdfResumen(){
     ${fotos.length?`<div class="g">${fotos.map(f=>`<figure><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w500" alt=""><figcaption><b>Pante ${esc(p)}</b> · ${fF(f.fecha)}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`:''}</section>`};
   win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${isoSem(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
   <div class="bar"><span id="est">Cargando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
-  <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p></div>
+  <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p>${climaSemTxt(w)?`<p><b>Clima de la semana:</b> ${climaSemTxt(w)}</p>`:''}</div>
   ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</td></tr></tbody></table></body></html>`);
   win.document.close();
   const imgs=[...win.document.querySelectorAll('figure img')];let pend=imgs.length;

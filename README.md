@@ -27,6 +27,7 @@ Instalación del servidor paso a paso: **[INSTALACION.md](INSTALACION.md)**.
 - Por pante: mapa de calor a partir de los 5 focos, evolución semana a semana, plagas más sobresalientes, resumen, observaciones, fotos, aplicaciones de la semana e historial de aplicaciones.
 - El administrador dibuja los focos de cada pante sobre el mapa.
 - Excel de la semana para el formato MIP.
+- Clima y riesgo: pronóstico de 6 días de Open-Meteo con riesgo de botrytis, ácaros y trips, aviso de lluvia antes de aplicar y lluvia semanal en la gráfica de cada pante (ver INSTALACION.md, sección 9).
 
 ## Pasar los monitoreos al formato MIP (Excel con macros)
 

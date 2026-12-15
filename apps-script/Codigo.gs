@@ -22,7 +22,9 @@ var HOJAS = {
   Incidencia: [['ID monitoreo', 't'], ['Pante', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Código', 't'], ['Plaga o enfermedad', 't'], ['Grupo', 't'], ['Aplica', 't'], ['Plantas monitoreadas', 'n'], ['Plantas con incidencia', 'n'], ['% incidencia', 'n'], ['Foco 1', 'n'], ['Foco 2', 'n'], ['Foco 3', 'n'], ['Foco 4', 'n'], ['Foco 5', 'n']],
   Trips: [['ID monitoreo', 't'], ['Pante', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Planta (foco)', 'n'], ['Flor arriba', 'n'], ['Flor medio', 'n'], ['Flor abajo', 'n'], ['Promedio planta', 'n']],
   Fotos: [['ID foto', 't'], ['ID monitoreo', 't'], ['Pante', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Descripción', 't'], ['Archivo (Drive)', 't'], ['Enlace', 't'], ['Subida por', 't'], ['Recibida', 'dt']],
-  Aplicaciones: [['ID', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Pante', 't'], ['Tipo', 't'], ['Producto', 't'], ['Dosis', 't'], ['Observaciones', 't'], ['Registrado por', 't'], ['Registrado', 'dt']]
+  Aplicaciones: [['ID', 't'], ['Fecha', 'd'], ['Año', 'n'], ['Semana', 'n'], ['Pante', 't'], ['Tipo', 't'], ['Producto', 't'], ['Dosis', 't'], ['Observaciones', 't'], ['Registrado por', 't'], ['Registrado', 'dt']],
+  Clima: [['Fecha', 'd'], ['Lluvia (mm)', 'n'], ['T mínima (°C)', 'n'], ['T media (°C)', 'n'], ['T máxima (°C)', 'n'], ['HR media (%)', 'n'], ['Horas con HR ≥ 90 %', 'n'], ['Horas húmedas para botrytis', 'n'], ['Tipo', 't'], ['Actualizado', 'dt']],
+  'Ajustes clima': [['Parámetro', 't'], ['Valor', 't'], ['Qué significa', 't']]
 };
 var PANTES_INICIALES = ['A', '33A', '33B', 'L,1,2', '5,7,8', '4,6,10', '11', '9,12', '3,13', '31', '32'];
 var TIPOS_APLICACION = ['Fungicida', 'Insecticida', 'Foliar', 'Fertilizante', 'Estimulante', 'Acaricida', 'Herbicida', 'Otro'];
@@ -33,6 +35,9 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Monitoreo MIP')
     .addItem('Aplicar contraseñas nuevas', 'aplicarContrasenas')
     .addItem('Preparar o reparar hojas', 'configurar')
+    .addSeparator()
+    .addItem('Clima: activar actualización diaria', 'activarClima')
+    .addItem('Clima: actualizar ahora', 'actualizarClimaMenu')
     .addToUi();
 }
 
@@ -72,6 +77,12 @@ function configurar() {
   columna_(ps, 6).setDataValidation(lista(['Sí', 'No']));
   columna_(ss.getSheetByName('Aplicaciones'), 6).setDataValidation(lista(TIPOS_APLICACION));
   ss.getSheetByName('Monitoreos').hideColumns(20, 1);
+  var aj = ss.getSheetByName('Ajustes clima');
+  var hay = {};
+  filas_(aj).forEach(function (r) { hay[String(r[0]).trim()] = 1; });
+  var faltan = AJUSTES_CLIMA.filter(function (a) { return !hay[a[0]]; });
+  if (faltan.length) agregar_(aj, faltan.map(function (a) { return [a[0], String(a[1]), a[2]]; }));
+  aj.setColumnWidth(1, 210); aj.setColumnWidth(3, 520);
   var pr = PropertiesService.getScriptProperties();
   if (!pr.getProperty('SECRETO')) pr.setProperty('SECRETO', Utilities.getUuid() + Utilities.getUuid());
   carpetaFotos_();
@@ -141,6 +152,7 @@ var ACCIONES = {
   guardarAplicacion: { roles: CAMPO, f: guardarAplicacion_ },
   borrarAplicacion: { roles: CAMPO, f: borrarAplicacion_ },
   guardarFocos: { roles: ['admin'], f: guardarFocos_ },
+  clima: { roles: TODOS, f: function () { return { clima: climaSeguro_(fecha_(new Date(Date.now() - 120 * 864e5))) }; } },
   tablero: { roles: TODOS, f: tablero_ }
 };
 
@@ -207,7 +219,7 @@ function firma_(datos) {
 /* ===================== Catálogo de pantes ===================== */
 
 function catalogo_(q, u) {
-  return { usuario: u, pantes: pantes_(), tipos: TIPOS_APLICACION, version: VERSION };
+  return { usuario: u, pantes: pantes_(), tipos: TIPOS_APLICACION, version: VERSION, clima: climaCorto_() };
 }
 
 function pantes_() {
@@ -424,8 +436,194 @@ function tablero_(q, u) {
       dosis: String(r[7]), obs: String(r[8]), por: String(r[9]) };
   });
   return { usuario: u, pantes: pantes_(), mons: mons, inc: inc, trips: trips, plagas: Object.keys(plagas).map(function (k) { return plagas[k]; }),
-    fotos: fotos, apl: apl, tipos: TIPOS_APLICACION, hoy: fecha_(new Date()) };
+    fotos: fotos, apl: apl, tipos: TIPOS_APLICACION, hoy: fecha_(new Date()), clima: climaSeguro_(desde) };
 }
+
+/* ===================== Clima y riesgo ===================== */
+/* Datos de Open-Meteo (open-meteo.com): modelo meteorológico para la zona, no una estación en la finca.
+   La hoja "Clima" guarda un resumen por día; la hoja "Ajustes clima" tiene los umbrales, que se pueden cambiar. */
+
+var AJUSTES_CLIMA = [
+  ['LATITUD', 14.297, 'Ubicación de la finca (grados decimales).'],
+  ['LONGITUD', -90.347, 'Ubicación de la finca (grados decimales, negativo al oeste).'],
+  ['BOTRYTIS_T_MIN', 15, 'Botrytis: una hora cuenta como húmeda si la humedad es de 90 % o más y la temperatura está entre este mínimo...'],
+  ['BOTRYTIS_T_MAX', 25, '...y este máximo (°C).'],
+  ['BOTRYTIS_HORAS_MEDIO', 6, 'Botrytis: horas húmedas en el día para riesgo medio.'],
+  ['BOTRYTIS_HORAS_ALTO', 10, 'Botrytis: horas húmedas en el día para riesgo alto.'],
+  ['BOTRYTIS_LLUVIA_MM', 5, 'Botrytis: si llueve esta cantidad (mm) o más, el riesgo sube un nivel.'],
+  ['ACAROS_T_MAX', 27, 'Ácaros: un día cuenta como favorable si la máxima llega a esta temperatura (°C)...'],
+  ['ACAROS_HR_MAX', 65, '...la humedad media no pasa de este valor (%) y el día es seco.'],
+  ['ACAROS_DIAS_MEDIO', 2, 'Ácaros: días favorables en los últimos 5 para riesgo medio.'],
+  ['ACAROS_DIAS_ALTO', 4, 'Ácaros: días favorables en los últimos 5 para riesgo alto.'],
+  ['TRIPS_T_MAX', 26, 'Trips: un día cuenta como favorable si la máxima llega a esta temperatura (°C) y el día es seco.'],
+  ['TRIPS_DIAS_MEDIO', 3, 'Trips: días favorables en los últimos 7 para riesgo medio.'],
+  ['TRIPS_DIAS_ALTO', 5, 'Trips: días favorables en los últimos 7 para riesgo alto.'],
+  ['DIA_SECO_MM', 1, 'Un día es seco si llueve menos de esta cantidad (mm).'],
+  ['LAVADO_MM', 5, 'Aviso de lluvia: mm esperados en las próximas horas que pueden lavar una aplicación.'],
+  ['LAVADO_HORAS', 12, 'Aviso de lluvia: cuántas horas hacia adelante se revisan.'],
+  ['CLAVE_API', '', 'Solo con plan comercial de Open-Meteo: la clave (apikey). Vacío = servicio gratuito.']
+];
+var CLIMA_FRESCO_H = 3;      // horas antes de volver a consultar Open-Meteo
+var CLIMA_REINTENTO_MIN = 30; // espera tras un error antes de reintentar
+
+/** Menú: crea la actualización diaria (5 a. m.) y carga los últimos 92 días. */
+function activarClima() {
+  configurar();
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'actualizarClima') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('actualizarClima').timeBased().everyDays(1).atHour(5).create();
+  var r = actualizarClima(92);
+  aviso_('Clima activado: ' + r.dias + ' días guardados. Se actualizará cada día a las 5 a. m.');
+  return r;
+}
+function actualizarClimaMenu() {
+  var r = actualizarClima(14);
+  aviso_('Clima actualizado: ' + r.dias + ' días.');
+  return r;
+}
+function aviso_(t) { try { SpreadsheetApp.getActiveSpreadsheet().toast(t, 'Monitoreo MIP', 8); } catch (e) {} }
+
+function ajustesClima_() {
+  var P = {};
+  AJUSTES_CLIMA.forEach(function (a) { P[a[0]] = a[1]; });
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Ajustes clima');
+  if (sh) filas_(sh).forEach(function (r) {
+    var k = String(r[0]).trim();
+    if (!(k in P) || String(r[1]).trim() === '') return;
+    if (k === 'CLAVE_API') { P[k] = String(r[1]).trim(); return; }
+    var n = Number(String(r[1]).trim().replace(',', '.'));
+    if (!isNaN(n)) P[k] = n;
+  });
+  return P;
+}
+
+/** Trae el clima de Open-Meteo y lo guarda. El activador diario la llama con un objeto de evento. */
+function actualizarClima(pasados) {
+  pasados = typeof pasados === 'number' ? Math.max(1, Math.min(92, pasados)) : 14;
+  var pr = PropertiesService.getScriptProperties();
+  pr.setProperty('CLIMA_INTENTO', String(Date.now()));
+  try {
+    var P = ajustesClima_();
+    var tz = Session.getScriptTimeZone();
+    var url = (P.CLAVE_API ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com') + '/v1/forecast?latitude=' + P.LATITUD + '&longitude=' + P.LONGITUD +
+      '&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability&past_days=' + pasados + '&forecast_days=7&timezone=' + encodeURIComponent(tz) +
+      (P.CLAVE_API ? '&apikey=' + encodeURIComponent(P.CLAVE_API) : '');
+    var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+    var j;
+    try { j = JSON.parse(resp.getContentText()); } catch (e) { j = {}; }
+    if (resp.getResponseCode() !== 200 || j.error || !j.hourly) throw new Error('Open-Meteo no respondió bien' + (j.reason ? ': ' + j.reason : ' (código ' + resp.getResponseCode() + ')'));
+    var h = j.hourly, hoy = fecha_(new Date()), dias = {}, orden = [];
+    for (var i = 0; i < h.time.length; i++) {
+      var f = String(h.time[i]).slice(0, 10);
+      if (!dias[f]) { dias[f] = { ll: 0, t: [], hr: [], h90: 0, hm: 0 }; orden.push(f); }
+      var d = dias[f], t = Number(h.temperature_2m[i]), hr = Number(h.relative_humidity_2m[i]), ll = Number(h.precipitation[i]) || 0;
+      if (h.temperature_2m[i] == null || h.relative_humidity_2m[i] == null) continue;
+      d.ll += ll; d.t.push(t); d.hr.push(hr);
+      if (hr >= 90) { d.h90++; if (t >= P.BOTRYTIS_T_MIN && t <= P.BOTRYTIS_T_MAX) d.hm++; }
+    }
+    var ahora = new Date(), nuevas = {};
+    orden.forEach(function (f) {
+      var d = dias[f];
+      if (d.t.length < 20) return; // día incompleto
+      var suma = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+      nuevas[f] = [aFecha_(f), r1_(d.ll), r1_(Math.min.apply(null, d.t)), r1_(suma(d.t) / d.t.length), r1_(Math.max.apply(null, d.t)),
+        Math.round(suma(d.hr) / d.hr.length), d.h90, d.hm, f < hoy ? 'Registrado' : 'Pronóstico', ahora];
+    });
+    // próximas 48 horas, para el aviso de lluvia
+    var ini = fecha_(ahora) + 'T' + Utilities.formatDate(ahora, tz, 'HH') + ':00', prox = [];
+    for (var k = 0; k < h.time.length && prox.length < 48; k++) {
+      if (String(h.time[k]) >= ini) prox.push([String(h.time[k]), r1_(Number(h.precipitation[k]) || 0), h.precipitation_probability ? h.precipitation_probability[k] : null]);
+    }
+    var n = bloqueo_(function () {
+      var sh = hoja_('Clima');
+      var todas = {};
+      filas_(sh).forEach(function (r) { if (r[0]) todas[fecha_(r[0])] = r; });
+      Object.keys(nuevas).forEach(function (f) { todas[f] = nuevas[f]; });
+      var filas = Object.keys(todas).sort().map(function (f) { return todas[f]; });
+      var falta = filas.length + 1 - sh.getMaxRows();
+      if (falta > 0) sh.insertRowsAfter(sh.getMaxRows(), falta + 100);
+      if (filas.length) sh.getRange(2, 1, filas.length, 10).setValues(filas);
+      return Object.keys(nuevas).length;
+    });
+    pr.setProperty('CLIMA_PROX', JSON.stringify(prox));
+    pr.setProperty('CLIMA_ACT', String(Date.now()));
+    pr.setProperty('CLIMA_ERR', '');
+    return { dias: n };
+  } catch (e) {
+    pr.setProperty('CLIMA_ERR', String(e && e.message || e).slice(0, 300));
+    throw e;
+  }
+}
+
+/** Clima para el tablero (desde una fecha). Nunca falla: si algo sale mal devuelve el motivo. */
+function climaSeguro_(desde) {
+  try { return clima_(desde); } catch (e) { return { activo: false, error: String(e && e.message || e) }; }
+}
+
+function clima_(desde) {
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Clima')) return { activo: false };
+  var pr = PropertiesService.getScriptProperties();
+  var act = Number(pr.getProperty('CLIMA_ACT') || 0), intento = Number(pr.getProperty('CLIMA_INTENTO') || 0);
+  if (!act && !intento && hoja_('Clima').getLastRow() < 2) return { activo: false };
+  if (Date.now() - act > CLIMA_FRESCO_H * 36e5 && Date.now() - intento > CLIMA_REINTENTO_MIN * 6e4) {
+    try { actualizarClima(14); act = Date.now(); } catch (e) {}
+  }
+  var P = ajustesClima_();
+  var hoy = fecha_(new Date());
+  var dias = filas_(hoja_('Clima')).filter(function (r) { return r[0]; }).map(function (r) {
+    var f = fecha_(r[0]);
+    return { f: f, ll: Number(r[1]) || 0, tn: Number(r[2]), tm: Number(r[3]), tx: Number(r[4]), hr: Number(r[5]), h90: Number(r[6]) || 0, hm: Number(r[7]) || 0, pr: f >= hoy ? 1 : 0 };
+  }).sort(function (a, b) { return a.f < b.f ? -1 : 1; });
+  riesgos_(dias, P);
+  var inicio = fecha_(new Date(aFecha_(desde).getTime() - 6 * 864e5));
+  var prox = [];
+  try { prox = JSON.parse(pr.getProperty('CLIMA_PROX') || '[]'); } catch (e) {}
+  var ahora = new Date();
+  var ini = hoy + 'T' + Utilities.formatDate(ahora, Session.getScriptTimeZone(), 'HH') + ':00';
+  prox = prox.filter(function (x) { return x[0] >= ini; }).slice(0, P.LAVADO_HORAS);
+  var mm = r1_(prox.reduce(function (a, x) { return a + x[1]; }, 0));
+  var prob = prox.reduce(function (a, x) { return x[2] == null ? a : Math.max(a, x[2]); }, -1);
+  var primera = null;
+  for (var i = 0; i < prox.length; i++) if (prox[i][1] >= 0.5) { primera = prox[i][0].slice(11, 16); break; }
+  var p = {};
+  AJUSTES_CLIMA.forEach(function (a) { if (a[0] !== 'CLAVE_API') p[a[0]] = P[a[0]]; });
+  return {
+    activo: true, act: act || null, error: pr.getProperty('CLIMA_ERR') || '', hoy: hoy,
+    dias: dias.filter(function (d) { return d.f >= inicio; }),
+    lluvia: { horas: prox.length, mm: mm, prob: prob < 0 ? null : prob, desde: primera, aviso: mm >= P.LAVADO_MM },
+    p: p
+  };
+}
+
+/** Versión corta para la app de campo: hoy y los próximos días. */
+function climaCorto_() {
+  var c = climaSeguro_(fecha_(new Date()));
+  if (!c.activo) return null;
+  c.dias = c.dias.filter(function (d) { return d.f >= c.hoy; }).slice(0, 4);
+  delete c.p;
+  return c;
+}
+
+/** Nivel de riesgo por día: r = [botrytis, ácaros, trips], 0 bajo, 1 medio, 2 alto. */
+function riesgos_(dias, P) {
+  var por = {};
+  dias.forEach(function (d) { por[d.f] = d; });
+  var cuenta = function (f, n, ok) {
+    var c = 0, base = aFecha_(f).getTime();
+    for (var i = 0; i < n; i++) { var d = por[fecha_(new Date(base - i * 864e5))]; if (d && ok(d)) c++; }
+    return c;
+  };
+  var nivel = function (v, medio, alto) { return v >= alto ? 2 : v >= medio ? 1 : 0; };
+  dias.forEach(function (d) {
+    var b = nivel(d.hm, P.BOTRYTIS_HORAS_MEDIO, P.BOTRYTIS_HORAS_ALTO);
+    if (d.ll >= P.BOTRYTIS_LLUVIA_MM) b = Math.min(2, b + 1);
+    var seco = function (x) { return x.ll < P.DIA_SECO_MM; };
+    var a = cuenta(d.f, 5, function (x) { return seco(x) && x.tx >= P.ACAROS_T_MAX && x.hr <= P.ACAROS_HR_MAX; });
+    var t = cuenta(d.f, 7, function (x) { return seco(x) && x.tx >= P.TRIPS_T_MAX; });
+    d.ra = a; d.rt = t;
+    d.r = [b, nivel(a, P.ACAROS_DIAS_MEDIO, P.ACAROS_DIAS_ALTO), nivel(t, P.TRIPS_DIAS_MEDIO, P.TRIPS_DIAS_ALTO)];
+  });
+}
+function r1_(v) { return Math.round(v * 10) / 10; }
 
 /* ===================== Utilidades ===================== */
 
