@@ -408,7 +408,7 @@
   .lv1 .p{color:#a88700}.lv2 .p{color:#c3650c}.lv3 .p{color:#c22d2d}.ze{color:#b9c4b6}
   .tw{display:grid;grid-template-columns:1fr 46mm;gap:8px;margin-top:5px}.tp th{background:#e6efe2;color:#2f5228;font-size:6.8px;border:1px solid #c9d8c4;padding:1px}.tp th.pn{background:#3d6b35;color:#fff;font-size:9px}
   .tp td{border:1px solid #e1e8de;text-align:center;height:11.5px;font-size:7px}.tp td.k{text-align:left;font-weight:700;color:#2f5228;font-size:6.8px;white-space:nowrap}.tp tr.av td{background:#f3f7f1}
-  .tg{font-weight:700;border-radius:4px}.t1{background:#b9e0a5}.t2{background:#fff09a}.t3{background:#ffc069}.t4{background:#f06060;color:#fff}
+  .mx tr.tq td{height:12.5px;padding:0 3px}.t5{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:7.2px;font-variant-numeric:tabular-nums}.t5 span+span{border-left:1px solid #eef2ec}.t5.h{color:#2f5228;font-weight:700;font-size:6.6px}.mx tr.av td{background:#f3f7f1}.tg{font-weight:700;border-radius:4px}.t1{background:#b9e0a5}.t2{background:#fff09a}.t3{background:#ffc069}.t4{background:#f06060;color:#fff}
   .box{border:1px solid #c9d8c4;border-radius:6px;padding:4px 6px;font-size:6.9px;line-height:1.3}.box p{margin:0 0 3px}.box .sl{display:flex;gap:2px;margin:3px 0}.box .sl span{flex:1;text-align:center;padding:2px 0;border-radius:3px;font-weight:700}
   .leyb{display:flex;gap:10px;align-items:center;font-size:7px;color:#555;margin-top:3px}.leyb i{display:inline-block;width:18px;height:6px;border-radius:3px;vertical-align:middle;margin-right:3px}
   .pg{border:0}.pg>thead>tr>td,.pg>tbody>tr>td{padding:0}
@@ -438,18 +438,18 @@
       return `<td><div class="cel lv${l}"><span class="f${c ? '' : ' z'}">${c}/${m.n}</span><span class="mb"><i style="width:${v}%"></i></span><span class="p${c ? '' : ' ze'}">${v}%</span></div></td>`; }).join('')}</tr>`;
     const td = cols.map(({ m }) => m ? tripsDe(X, m) : null);
     return `<section class="hoja hl">${chF(op, 'MONITOREO DE PLAGAS - ENFERMEDADES')}${metaF(X, false)}
-      <table class="mx"><colgroup><col style="width:16%">${cols.map(() => '<col>').join('')}</colgroup>
+      <table class="mx" style="table-layout:fixed"><colgroup><col style="width:16%">${cols.map(() => `<col style="width:${(84 / cols.length).toFixed(2)}%">`).join('')}</colgroup>
       <tr><th style="text-align:left">Plaga o enfermedad</th>${cols.map(({ p, m }) => `<th class="pn">${esc(p || '')}<small>${m ? esc(m.etapa) + ' · ' + f4(m.fecha) : p ? 'sin monitoreo' : ''}</small></th>`).join('')}</tr>
       <tr class="g"><td colspan="${cols.length + 1}">Enfermedades</td></tr>${COD.slice(0, 14).map((_, i) => fila(i)).join('')}
-      <tr class="g"><td colspan="${cols.length + 1}">Plagas</td></tr>${COD.slice(14).map((_, i) => fila(i + 14)).join('')}</table>
-      <div class="leyb"><span>Parte de la muestra con incidencia:</span><span><i style="background:#e8c020"></i>menos de 50 %</span><span><i style="background:#f08a24"></i>50 a 74 %</span><span><i style="background:#d63c3c"></i>75 % o más</span></div>
-      <div class="tw"><div><table class="tp"><tr><th style="text-align:left;width:9%">Trips en flor</th>${cols.map(({ p }) => `<th class="pn" colspan="5">${esc(p || '')}</th>`).join('')}</tr>
-        <tr><th style="text-align:left">Punto</th>${cols.map(() => [1, 2, 3, 4, 5].map(i => `<th>P${i}</th>`).join('')).join('')}</tr>
-        ${['Arriba', 'Medio', 'Abajo'].map((e, j) => `<tr><td class="k">${e}</td>${td.map(t => [0, 1, 2, 3, 4].map(i => `<td>${t && t.t[i] ? t.t[i][j] : ''}</td>`).join('')).join('')}</tr>`).join('')}
-        <tr class="av"><td class="k">Promedio planta</td>${td.map(t => [0, 1, 2, 3, 4].map(i => `<td>${t && t.pp[i] != null ? n2(t.pp[i]) : ''}</td>`).join('')).join('')}</tr>
-        <tr class="av"><td class="k">Promedio general</td>${td.map((t, i) => `<td colspan="5">${t ? `<span class="tg ${tq(t.pg)}">&nbsp;${n2(t.pg)}&nbsp;</span>` : cols[i].m ? '<span class="ze">no aplica</span>' : ''}</td>`).join('')}</tr></table></div>
-      <div class="box"><p><b>Trips por flor</b> (5 plantas, 3 flores por planta)</p><div class="sl"><span class="t1">Ideal<br>0</span><span class="t2">Precaución<br>1 a 2</span><span class="t3">Alerta<br>3 a 10</span><span class="t4">Infestación<br>más de 10</span></div>
-        <p><b>Planta enferma:</b> 4 hojas / 2 tallos / 2 frutos / 2 flores dañadas por planta. <b>Insectos por planta</b> (excepto trips): 3 por hoja o flor.</p><p>*Se debe realizar un control preventivo según la predicción de enfermedades por época y clima.</p></div></div></section>`;
+      <tr class="g"><td colspan="${cols.length + 1}">Plagas</td></tr>${COD.slice(14).map((_, i) => fila(i + 14)).join('')}
+      <tr class="g"><td colspan="${cols.length + 1}">Trips en flor <small style="font-weight:400;color:#5d7a56">(5 plantas, 3 flores por planta)</small></td></tr>
+      <tr class="tq"><td class="n">Punto</td>${cols.map(() => `<td><div class="t5 h">${[1, 2, 3, 4, 5].map(i => `<span>P${i}</span>`).join('')}</div></td>`).join('')}</tr>
+      ${['Arriba', 'Medio', 'Abajo'].map((e, j) => `<tr class="tq"><td class="n">${e}</td>${td.map(t => `<td><div class="t5">${[0, 1, 2, 3, 4].map(i => `<span>${t && t.t[i] ? t.t[i][j] : ''}</span>`).join('')}</div></td>`).join('')}</tr>`).join('')}
+      <tr class="tq av"><td class="n"><b>Promedio planta</b></td>${td.map(t => `<td><div class="t5">${[0, 1, 2, 3, 4].map(i => `<span>${t && t.pp[i] != null ? n2(t.pp[i]) : ''}</span>`).join('')}</div></td>`).join('')}</tr>
+      <tr class="tq av"><td class="n"><b>Promedio general</b></td>${td.map((t, i) => `<td style="text-align:center">${t ? `<span class="tg ${tq(t.pg)}">&nbsp;${n2(t.pg)}&nbsp;</span>` : cols[i].m ? '<span class="ze">no aplica</span>' : ''}</td>`).join('')}</tr></table>
+      <div class="leyb"><span>Parte de la muestra con incidencia:</span><span><i style="background:#e8c020"></i>menos de 50 %</span><span><i style="background:#f08a24"></i>50 a 74 %</span><span><i style="background:#d63c3c"></i>75 % o más</span>
+        <span style="margin-left:8px">Trips por flor:</span><span class="tg t1">&nbsp;Ideal 0&nbsp;</span><span class="tg t2">&nbsp;Precaución 1 a 2&nbsp;</span><span class="tg t3">&nbsp;Alerta 3 a 10&nbsp;</span><span class="tg t4">&nbsp;Infestación más de 10&nbsp;</span></div>
+      <p class="ins" style="margin-top:3px"><b>Planta enferma:</b> 4 hojas / 2 tallos / 2 frutos / 2 flores dañadas por planta. <b>Insectos por planta</b> (excepto trips): 3 por hoja o flor. *Se debe realizar un control preventivo según la predicción de enfermedades por época y clima.</p></section>`;
   }
   function resF(X, op) {
     const ps = X.orden.filter(p => X.porP[p]);
