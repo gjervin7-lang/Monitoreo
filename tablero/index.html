@@ -287,6 +287,40 @@ main.anim.der>*{animation-name:dsd}main.anim.izq>*{animation-name:dsi}
 .tabs2{position:relative}.tabs2 button[aria-selected=true]{border-bottom-color:transparent}.tabs2 .ind{position:absolute;bottom:0;height:3px;border-radius:3px;background:var(--mora2);transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1)}
 .chip[aria-pressed=true]{box-shadow:0 4px 14px #4b1d4740}
 .mapbox{box-shadow:0 10px 30px #1d171c22}
+/* ---------- ideas del menú (cada una se activa con su número en EXTRAS) ---------- */
+.side{display:flex;flex-direction:column}
+html.oscuro{color-scheme:dark}html.claro{color-scheme:light}
+/* 1 resumen con anillo */
+.rsm{display:flex;align-items:center;gap:12px;margin:0 2px 14px;padding:12px;border-radius:14px;background:#ffffff12;border:1px solid #ffffff1f;backdrop-filter:blur(6px)}
+.rsm svg{width:52px;height:52px;flex:none;transform:rotate(-90deg)}.rsm circle{fill:none;stroke-width:5}.rsm .fo{stroke:#ffffff22}.rsm .va{stroke:url(#gr);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.rsm .an{position:relative;flex:none}.rsm .an b{position:absolute;inset:0;display:grid;place-items:center;font:700 15px "Barlow Semi Condensed",sans-serif}
+.rsm .tx{font-size:13px;line-height:1.3;color:#e9dbe7}.rsm .tx b{display:block;font-size:15px;color:#fff}.rsm .cn{display:flex;gap:10px;margin-top:4px;font-weight:700}.rsm .cn span{display:flex;align-items:center;gap:4px}
+body.colap .rsm{padding:6px;justify-content:center;margin:0 0 10px;background:none;border-color:transparent}body.colap .rsm .tx{display:none}body.colap .rsm svg{width:46px;height:46px}
+/* 2 indicador que se desliza */
+.nvs{position:relative}.pind{position:absolute;left:0;right:0;border-radius:10px;background:linear-gradient(90deg,#ffffff2e,#ffffff0d);box-shadow:inset 3px 0 0 #e8b4df,0 0 22px #d29bca44;transition:top .45s cubic-bezier(.2,.9,.25,1.15),height .3s;pointer-events:none}
+body.f2 .side .nv[aria-current=page]{background:none;box-shadow:none}.side .nv{position:relative;z-index:1}
+/* 3 grupos por estado */
+.side details{margin:2px 0}.side summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;color:#e9dbe7}
+.side summary::-webkit-details-marker{display:none}.side summary:hover{background:#ffffff10}.side summary .n{margin-left:auto;background:#ffffff1c;border-radius:99px;padding:0 8px;font-size:12px}
+.side summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .25s;margin-left:4px}.side details[open] summary::after{transform:rotate(-135deg)}
+.side details .pl{padding-left:22px}body.colap .side summary{justify-content:center;padding:0}body.colap .side summary>span,body.colap .side summary::after{display:none}body.colap .side details .pl{padding-left:0}
+/* 4 buscador */
+.bus{position:relative;margin:4px 2px 6px}.bus input{width:100%;min-height:38px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff10;color:#fff;padding:0 10px 0 34px;font:inherit;font-size:14px}
+.bus input::placeholder{color:#d6bfd3aa}.bus input:focus{outline:none;border-color:#e8b4df;background:#ffffff1a;box-shadow:0 0 0 3px #e8b4df33}.bus svg{position:absolute;left:10px;top:9px;width:18px;height:18px;color:#d6bfd3}
+body.colap .bus{display:none}.side .pl.oc{display:none}
+/* 5 pulso en los urgentes */
+@keyframes late{0%{box-shadow:0 0 0 0 #ff5a5acc}70%{box-shadow:0 0 0 9px #ff5a5a00}100%{box-shadow:0 0 0 0 #ff5a5a00}}
+body.f5 .side .dot.n2{animation:late 1.8s ease-out infinite}
+/* 6 pie con perfil */
+.pie{margin-top:auto;position:sticky;bottom:-20px;margin-bottom:-20px;background:#24091f;padding:12px 6px 16px;border-top:1px solid #ffffff1c;display:flex;align-items:center;gap:10px}
+.pie .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#3a1437;background:linear-gradient(135deg,#f3c6ec,#c785bd);box-shadow:0 0 0 2px #ffffff33}
+.pie .nm{flex:1;min-width:0;line-height:1.2;font-size:14px}.pie .nm b{display:block;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pie .nm small{color:#d6bfd3}
+.pie .ib{color:#f3e9f2;width:34px}.pie .ib+.ib{margin-left:0}.pie .ib:hover{background:#ffffff14;border-color:transparent}
+.pie .act{display:block;width:100%;font-size:12px;color:#d6bfd3aa;margin-top:2px}
+body.colap .pie{flex-direction:column;padding:10px 0 0}body.colap .pie .nm,body.colap .pie .act{display:none}body.colap .pie .ib{margin:0}
+@media(min-width:1000px){body.f6 .top .who,body.f6 .top [data-act=salir]{display:none}}
+/* 7 textura de hojas */
+body.f7 .side{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.06' stroke-width='1.4'%3E%3Cpath d='M20 70c0-22 14-36 36-36-1 22-14 36-36 36zM20 70l28-28'/%3E%3Cpath d='M64 20c10 0 18 8 18 18-10 0-18-8-18-18zM64 20l14 14'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(140% 60% at 0% 0%,#6a2b64 0%,transparent 60%),linear-gradient(180deg,#3a1437 0%,#24091f 100%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top .in{padding:6px 8px;gap:4px}.top .brand img{height:24px}.wsel{gap:0}.wsel select{max-width:40vw;padding:0 6px}.ib{width:36px}.top [data-instalar]{display:none}}
 /* descripciones al pasar el cursor */
@@ -448,8 +482,13 @@ function vClima(w){
 const IC={inicio:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',pantes:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
   informes:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',clima:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
   act:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',salir:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>',inst:'<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
-  menu:'<path d="M4 6h16M4 12h10M4 18h16"/>',izq:'<path d="M15 5l-7 7 7 7"/>',der:'<path d="M9 5l7 7-7 7"/>',ir:'<path d="M9 6l6 6-6 6"/>'};
+  bus:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',luna:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',menu:'<path d="M4 6h16M4 12h10M4 18h16"/>',izq:'<path d="M15 5l-7 7 7 7"/>',der:'<path d="M9 5l7 7-7 7"/>',ir:'<path d="M9 6l6 6-6 6"/>'};
 const ic=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+/* Ideas del menú activas: 1 resumen, 2 indicador, 3 grupos, 4 buscador, 5 pulso, 6 perfil abajo, 7 textura, 8 tema oscuro */
+const EXTRAS=(()=>{try{const v=localStorage.getItem('mip.extras');if(v!=null)return v.split(',').filter(Boolean).map(Number)}catch(_){}return [1,2,5,6]})();
+const EX=n=>EXTRAS.includes(n);EXTRAS.forEach(n=>document.body.classList.add('f'+n));
+try{const t=localStorage.getItem('mip.tema');if(t)document.documentElement.classList.add(t)}catch(_){}
+const hace=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'Datos de hace un momento':m<60?`Datos de hace ${m} min`:`Datos de hace ${Math.round(m/60)} h`};
 const semN=f=>InformeMIP.semFormato(lunes(f));
 const SECS=[['inicio','Inicio','Resumen de la semana en toda la finca'],['pantes','Pantes','Estado de cada pante'],['informes','Informes','Descargar el informe MIP en PDF o Excel'],['clima','Clima','Pronóstico y riesgo por clima']];
 const secHash=()=>{const m=/^#s=(\w+)$/.exec(location.hash);return m?m[1]:'inicio'};
@@ -469,12 +508,23 @@ const TIP_EST='Actuar: algún problema en 50 % o más de las plantas, o más de 
 function header(){
   const sec=panteHash()?'pantes':secHash();const w=X&&X.weeks.length?X.weeks[V.wi]:null;const ps=X?listaPantes():[];const pa=panteHash();
   const navs=SECS.map(([k,l,t])=>`<a class="nv" href="#${k==='inicio'?'':'s='+k}" ${sec===k?'aria-current="page"':''} data-tip="${l}: ${t.charAt(0).toLowerCase()+t.slice(1)}">${ic(k)}<span>${l}</span></a>`).join('');
-  return `<header class="top"><div class="in"><div class="brand"><button class="ib hamb tl" data-act="menu" data-tip="Ocultar o mostrar el menú" aria-label="Menú">${ic('menu')}</button><img src="../logo.png" alt="Berry Natural"><b>Monitoreo MIP</b></div>
+  const cab=`<header class="top"><div class="in"><div class="brand"><button class="ib hamb tl" data-act="menu" data-tip="Ocultar o mostrar el menú" aria-label="Menú">${ic('menu')}</button><img src="../logo.png" alt="Berry Natural"><b>Monitoreo MIP</b></div>
   ${w?`<div class="wsel"><button class="ib" data-wi="${V.wi-1}" ${V.wi?'':'disabled'} data-tip="Semana anterior" aria-label="Semana anterior">${ic('izq')}</button>
     <select id="selW" aria-label="Semana">${X.weeks.map((x,i)=>`<option value="${i}" ${i===V.wi?'selected':''}>Semana ${semN(x)} · ${fF(x).slice(0,5)} al ${fF(masDias(x,6)).slice(0,5)}</option>`).join('')}</select>
     <button class="ib" data-wi="${V.wi+1}" ${V.wi<X.weeks.length-1?'':'disabled'} data-tip="Semana siguiente" aria-label="Semana siguiente">${ic('der')}</button></div>`:''}
-  <div class="u"><span class="who"><b>${esc(T.nombre||T.usuario)}</b>${esc(ROL[T.rol]||T.rol)}</span><button class="ib" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''} data-tip="Instalar el tablero en este equipo" aria-label="Instalar">${ic('inst')}</button><button class="ib" data-act="recargar" data-tip="Traer los datos más recientes" aria-label="Actualizar">${ic('act')}</button><button class="ib tr" data-act="salir" data-tip="Cerrar sesión" aria-label="Salir">${ic('salir')}</button></div></div></header>
-  <nav class="side" aria-label="Secciones">${navs}${w?`<h4>Pantes · semana ${semN(w)}</h4>${ps.map(p=>{const m=(X.byPW[p]||{})[w];const e=estadoP(m);return `<button class="pl" data-p="${esc(p)}" ${pa===p?'aria-current="page"':''} data-tip="Pante ${esc(p)}: ${e?NIVT[e.niv]:'sin revisar'}"><i class="dot ${e?'n'+e.niv:''}"></i>${esc(p)}<small>${e?NIVT[e.niv]:'sin revisar'}</small></button>`}).join('')}`:''}</nav>
+  <div class="u"><span class="who"><b>${esc(T.nombre||T.usuario)}</b>${esc(ROL[T.rol]||T.rol)}</span><button class="ib" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''} data-tip="Instalar el tablero en este equipo" aria-label="Instalar">${ic('inst')}</button><button class="ib" data-act="recargar" data-tip="Traer los datos más recientes" aria-label="Actualizar">${ic('act')}</button><button class="ib tr" data-act="salir" data-tip="Cerrar sesión" aria-label="Salir">${ic('salir')}</button></div></div></header>`;
+  const Es={};ps.forEach(p=>Es[p]=w?estadoP((X.byPW[p]||{})[w]):null);
+  const plb=p=>{const e=Es[p];return `<button class="pl" data-p="${esc(p)}" ${pa===p?'aria-current="page"':''} data-tip="Pante ${esc(p)}: ${e?NIVT[e.niv]:'sin revisar'}"><i class="dot ${e?'n'+e.niv:''}"></i>${esc(p)}<small>${e?NIVT[e.niv]:'sin revisar'}</small></button>`};
+  let rsm='';if(EX(1)&&w){const rv=ps.filter(p=>Es[p]),c=[2,1,0].map(k=>rv.filter(p=>Es[p].niv===k).length),R0=21,L0=2*Math.PI*R0,f=ps.length?rv.length/ps.length:0;
+    rsm=`<div class="rsm" data-tip="${rv.length} de ${ps.length} pantes revisados en la semana ${semN(w)}"><span class="an"><svg viewBox="0 0 52 52"><defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#f3c6ec"/><stop offset="1" stop-color="#c785bd"/></linearGradient></defs><circle class="fo" cx="26" cy="26" r="${R0}"/><circle class="va" cx="26" cy="26" r="${R0}" stroke-dasharray="${L0.toFixed(1)}" stroke-dashoffset="${(L0*(1-f)).toFixed(1)}"/></svg><b>${rv.length}/${ps.length}</b></span>
+    <span class="tx"><b>Pantes revisados</b>Semana ${semN(w)}<span class="cn"><span><i class="dot n2"></i>${c[0]}</span><span><i class="dot n1"></i>${c[1]}</span><span><i class="dot n0"></i>${c[2]}</span></span></span></div>`}
+  let lista='';if(w){lista=`<h4>Pantes · semana ${semN(w)}</h4>`+(EX(4)?`<label class="bus">${ic('bus')}<input id="busP" type="search" placeholder="Buscar pante…" aria-label="Buscar pante" autocomplete="off"></label>`:'');
+    if(EX(3)){const G=[[2,'Actuar'],[1,'Atención'],[0,'Bien'],[-1,'Sin revisar']];lista+=G.map(([k,l])=>{const g=ps.filter(p=>k<0?!Es[p]:Es[p]&&Es[p].niv===k);return g.length?`<details ${k===0?'':'open'}><summary><i class="dot ${k<0?'':'n'+k}"></i><span>${l}</span><span class="n">${g.length}</span></summary>${g.map(plb).join('')}</details>`:''}).join('')}
+    else lista+=ps.map(plb).join('')}
+  const ini=String(T.nombre||T.usuario||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const pie=EX(6)||EX(8)?`<div class="pie">${EX(6)?`<span class="av">${esc(ini)}</span><span class="nm"><b>${esc(T.nombre||T.usuario)}</b><small>${esc(ROL[T.rol]||T.rol)}</small>${EX(7)?`<span class="act" id="hace">${hace(render.t)}</span>`:''}</span>`:''}${EX(8)?`<button class="ib" data-act="tema" data-tip="Cambiar entre tema claro y oscuro" aria-label="Tema">${ic('luna')}</button>`:''}${EX(6)?`<button class="ib" data-act="salir" data-tip="Cerrar sesión" aria-label="Salir">${ic('salir')}</button>`:''}</div>`:'';
+  return `${cab}
+  <nav class="side" aria-label="Secciones">${rsm}<div class="nvs">${EX(2)?'<i class="pind"></i>':''}${navs}</div>${lista}${pie}</nav>
   <div class="velo" data-act="menu"></div><nav class="bnav" aria-label="Secciones">${SECS.map(([k,l])=>`<a class="nv" href="#${k==='inicio'?'':'s='+k}" ${sec===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span></a>`).join('')}</nav>`;
 }
 function headerViejo(){
@@ -896,6 +946,7 @@ const EMPRESA_PDF=()=>`<div class="emp"><img src="${logoURL()}" alt=""><div><b>B
 const panteHash=()=>{const m=/^#p=(.+)$/.exec(location.hash);return m?decodeURIComponent(m[1]):null};
 function abrir(p){location.hash='p='+encodeURIComponent(p)}
 function render(){
+  if(X&&X!==render.x){render.x=X;render.t=Date.now()}
   if(!T.token||!srv()){if(MAP){MAP.remove();MAP=null}$('#app').innerHTML=vLogin(render.msg);render.msg='';return}
   if(!D){$('#app').innerHTML=header()+'<main class="wrap"><p>Cargando datos del servidor…</p></main>';return}
   if(!X.weeks.length){$('#app').innerHTML=header()+`<main class="wrap"><h1>Aún no hay monitoreos</h1><p class="sub">${T.rol==='admin'?'Los datos aparecen aquí cuando un monitor finaliza un pante en la app y se envía al servidor.':'Todavía no hay datos para mostrar.'}</p></main>`;return}
@@ -909,6 +960,8 @@ function render(){
   const mn=$('#app main');if(mn&&nueva){mn.classList.add('anim');if(dir)mn.classList.add(dir);setTimeout(()=>mn.classList.remove('anim','der','izq'),900)}
   const tb2=$('.tabs2 [aria-selected=true]'),ind=$('.tabs2 .ind');if(tb2&&ind){ind.style.left=tb2.offsetLeft+'px';ind.style.width=tb2.offsetWidth+'px'}
   document.body.classList.remove('abierto');
+  const pind=$('.side .pind'),nvA=$('.side .nvs .nv[aria-current]');
+  if(pind){if(nvA){const y=nvA.offsetTop,h=nvA.offsetHeight;if(render.iy!=null&&render.iy!==y){pind.style.transition='none';pind.style.top=render.iy+'px';pind.style.height=h+'px';pind.offsetWidth;pind.style.transition=''}pind.style.top=y+'px';pind.style.height=h+'px';pind.style.opacity=1;render.iy=y}else pind.style.opacity=0}
   if(p){dibPante(p);if((V.tab||'res')==='evo')drawChart(p);miniaturas(p)}else if($('#map'))dibFinca();
   scrollTo(0,sy);
   const pl=document.querySelector('.side .pl[aria-current]');if(pl)pl.scrollIntoView({block:'nearest'});
@@ -926,6 +979,7 @@ document.addEventListener('click',async e=>{
   const pr=e.target.closest('tr[data-p],button[data-p]');if(pr){abrir(pr.dataset.p);return}
   const sw=e.target.closest('[data-wi]');if(sw&&!sw.disabled){const i=+sw.dataset.wi;if(i>=0&&i<X.weeks.length){V.wi=i;V.edit=null;render()}return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const p=panteHash();
+  if(a==='tema'){const h=document.documentElement,osc=h.classList.contains('oscuro')||(!h.classList.contains('claro')&&matchMedia('(prefers-color-scheme: dark)').matches);h.classList.remove('oscuro','claro');const t=osc?'claro':'oscuro';h.classList.add(t);try{localStorage.setItem('mip.tema',t)}catch(_){}return}
   if(a==='menu'){if(matchMedia('(min-width:1000px)').matches){const c=document.body.classList.toggle('colap');try{localStorage.setItem('mip.menu',c?'1':'')}catch(_){}}else document.body.classList.toggle('abierto');return}
   if(a==='finca'){location.hash=''}
   else if(a==='ver-pw'){const i=$('#lgP');const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Ocultar':'Mostrar';b.setAttribute('aria-label',v?'Ocultar contraseña':'Mostrar contraseña')}
@@ -947,6 +1001,10 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='fLogin')return;e.
   try{const r=await api('login',{u:$('#lgU').value.trim(),p:$('#lgP').value});Object.assign(T,{token:r.token,usuario:r.usuario,nombre:r.nombre,rol:r.rol});saveT();render();await cargar()}
   catch(err){$('#lgE').textContent=err.message;btn.disabled=false;btn.textContent='Ingresar'}});
 addEventListener('hashchange',()=>{V.edit=null;render()});
+document.addEventListener('input',e=>{if(e.target.id!=='busP')return;const q=e.target.value.trim().toLowerCase().replace(/\s+/g,'');
+  document.querySelectorAll('.side .pl').forEach(b=>b.classList.toggle('oc',!!q&&!b.dataset.p.toLowerCase().replace(/\s+/g,'').includes(q)));
+  document.querySelectorAll('.side details').forEach(d=>{const v=d.querySelectorAll('.pl:not(.oc)').length;d.hidden=!v;if(q&&v)d.open=true})});
+setInterval(()=>{const h=$('#hace');if(h)h.textContent=hace(render.t)},60000);
 document.addEventListener('change',e=>{if(e.target.id==='selW'){V.wi=+e.target.value;V.edit=null;render()}else if(e.target.id==='selP'){abrir(e.target.value)}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const p=panteHash();if(p&&D)drawChart(p)},150)});
 setInterval(()=>{if(T.token&&D&&!V.edit&&document.visibilityState==='visible')cargar(true)},300000);
