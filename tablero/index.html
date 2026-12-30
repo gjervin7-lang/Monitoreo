@@ -20,7 +20,7 @@
    COLOUR white ground, blackberry bar, leaf green; heat ramp green-yellow-orange-red
    TYPE Barlow Semi Condensed for figures and titles, Barlow for text
    LAYOUT laptop: map left 3/5, figures + applications right; chart and summary below. phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d171c,#f1ecef);--mut:light-dark(#6b6169,#a99fa7);--line:light-dark(#e6e0e4,#352d33);--card:light-dark(#faf8f9,#1e191d);--mora:#4b1d47;--mora2:light-dark(#4b1d47,#d29bca);--leaf:light-dark(#2e6b37,#86c98f);--up:light-dark(#b3261e,#ff8a80);--down:light-dark(#2e6b37,#86c98f);--red:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d171c,#f1ecef);--mut:light-dark(#6b6169,#a99fa7);--line:light-dark(#e6e0e4,#352d33);--card:light-dark(#faf8f9,#1e191d);--mora:#4b1d47;--mora2:light-dark(#4b1d47,#d29bca);--leaf:light-dark(#2e6b37,#86c98f);--up:light-dark(#b3261e,#ff8a80);--down:light-dark(#2e6b37,#86c98f);--red:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -485,9 +485,9 @@ const IC={inicio:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M1
   bus:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',luna:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',menu:'<path d="M4 6h16M4 12h10M4 18h16"/>',izq:'<path d="M15 5l-7 7 7 7"/>',der:'<path d="M9 5l7 7-7 7"/>',ir:'<path d="M9 6l6 6-6 6"/>'};
 const ic=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 /* Ideas del menú activas: 1 resumen, 2 indicador, 3 grupos, 4 buscador, 5 pulso, 6 perfil abajo, 7 textura, 8 tema oscuro */
-const EXTRAS=(()=>{try{const v=localStorage.getItem('mip.extras');if(v!=null)return v.split(',').filter(Boolean).map(Number)}catch(_){}return [1,2,5,6,7]})();
-const EX=n=>EXTRAS.includes(n);EXTRAS.forEach(n=>document.body.classList.add('f'+n));
-try{const t=localStorage.getItem('mip.tema');if(t)document.documentElement.classList.add(t)}catch(_){}
+const EXTRAS=(()=>{try{const v=localStorage.getItem('mip.extras');if(v!=null)return v.split(',').filter(Boolean).map(Number)}catch(_){}return [2,5,6,7]})();
+const EX=n=>n!==1&&n!==8&&EXTRAS.includes(n);EXTRAS.filter(n=>n!==1&&n!==8).forEach(n=>document.body.classList.add('f'+n));
+
 const hace=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'Datos de hace un momento':m<60?`Datos de hace ${m} min`:`Datos de hace ${Math.round(m/60)} h`};
 const semN=f=>InformeMIP.semFormato(lunes(f));
 const SECS=[['inicio','Inicio','Resumen de la semana en toda la finca'],['pantes','Pantes','Estado de cada pante'],['informes','Informes','Descargar el informe MIP en PDF o Excel'],['clima','Clima','Pronóstico y riesgo por clima']];
