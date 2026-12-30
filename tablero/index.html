@@ -321,6 +321,9 @@ body.colap .pie{flex-direction:column;padding:10px 0 0}body.colap .pie .nm,body.
 @media(min-width:1000px){body.f6 .top .who,body.f6 .top [data-act=salir]{display:none}}
 /* 7 textura de hojas */
 body.f7 .side{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.075' stroke-width='1.3' stroke-linecap='round'%3E%3Cg transform='translate%2836 46%29 rotate%28-18%29 scale%281%29'%3E%3Ccircle cx='-4.3' cy='-14' r='4.3'/%3E%3Ccircle cx='4.3' cy='-14' r='4.3'/%3E%3Ccircle cx='-8.6' cy='-7' r='4.3'/%3E%3Ccircle cx='0.0' cy='-7' r='4.3'/%3E%3Ccircle cx='8.6' cy='-7' r='4.3'/%3E%3Ccircle cx='-12.9' cy='0' r='4.3'/%3E%3Ccircle cx='-4.3' cy='0' r='4.3'/%3E%3Ccircle cx='4.3' cy='0' r='4.3'/%3E%3Ccircle cx='12.9' cy='0' r='4.3'/%3E%3Ccircle cx='-8.6' cy='7' r='4.3'/%3E%3Ccircle cx='0.0' cy='7' r='4.3'/%3E%3Ccircle cx='8.6' cy='7' r='4.3'/%3E%3Ccircle cx='-4.3' cy='14' r='4.3'/%3E%3Ccircle cx='4.3' cy='14' r='4.3'/%3E%3Cpath d='M0-19l-6-5M0-19l6-5M0-19l0-7M0-19l-9-1M0-19l9-1'/%3E%3Cpath d='M0-26c2-6 6-9 11-10'/%3E%3C/g%3E%3Cg transform='translate%2892 98%29 rotate%2824%29 scale%280.7%29'%3E%3Ccircle cx='-4.3' cy='-14' r='4.3'/%3E%3Ccircle cx='4.3' cy='-14' r='4.3'/%3E%3Ccircle cx='-8.6' cy='-7' r='4.3'/%3E%3Ccircle cx='0.0' cy='-7' r='4.3'/%3E%3Ccircle cx='8.6' cy='-7' r='4.3'/%3E%3Ccircle cx='-12.9' cy='0' r='4.3'/%3E%3Ccircle cx='-4.3' cy='0' r='4.3'/%3E%3Ccircle cx='4.3' cy='0' r='4.3'/%3E%3Ccircle cx='12.9' cy='0' r='4.3'/%3E%3Ccircle cx='-8.6' cy='7' r='4.3'/%3E%3Ccircle cx='0.0' cy='7' r='4.3'/%3E%3Ccircle cx='8.6' cy='7' r='4.3'/%3E%3Ccircle cx='-4.3' cy='14' r='4.3'/%3E%3Ccircle cx='4.3' cy='14' r='4.3'/%3E%3Cpath d='M0-19l-6-5M0-19l6-5M0-19l0-7M0-19l-9-1M0-19l9-1'/%3E%3Cpath d='M0-26c2-6 6-9 11-10'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),radial-gradient(140% 60% at 0% 0%,#6a2b64 0%,transparent 60%),linear-gradient(180deg,#3a1437 0%,#24091f 100%)}
+/* fotos de la finca */
+.lg-art.foto{background:#2f1030 url(img/abeja.jpg) 45% 35%/cover no-repeat}.lg-art.foto svg{display:none}
+.lg-art.foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2f103000 35%,#2f1030cc 72%,#2f1030f2 100%),linear-gradient(90deg,#4b1d4740,#4b1d4700 60%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top .in{padding:6px 8px;gap:4px}.top .brand img{height:24px}.wsel{gap:0}.wsel select{max-width:40vw;padding:0 6px}.ib{width:36px}.top [data-instalar]{display:none}}
 /* descripciones al pasar el cursor */
@@ -552,7 +555,7 @@ function arteLogin(){
   <svg class="a-mov" viewBox="330 40 300 520" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">${def}${cont}</svg>`;
 }
 function vLogin(msg){
-  return `<main class="lg"><section class="lg-art">${arteLogin()}
+  return `<main class="lg"><section class="lg-art foto">${arteLogin()}
     <div class="tx"><p class="k">Berry Natural, S.A.</p><h2>Monitoreo integrado de plagas</h2><p>Finca El Porvenir · Barberena, Santa Rosa</p>
     <div class="ln"><div><b>Mora Tupi</b>cultivo</div>${Object.keys(window.GEO||{}).length?`<div><b>${Object.keys(window.GEO).length}</b>pantes</div>`:""}<div><b>Semanal</b>monitoreo</div></div></div></section>
   <section class="lg-f"><div class="bx"><span class="lg-logo"><img src="../logo.png" alt="Berry Natural"></span>
