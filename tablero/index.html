@@ -186,6 +186,10 @@ input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10
 .sb.on small{color:#fff;opacity:.85}
 .sb.nd{opacity:.45}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:6px 0 18px}
+.inf article{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.inf h3{margin:0;font-size:17px}.inf p{margin:0;color:var(--mut);font-size:14px}.inf .b{display:flex;gap:8px;margin-top:6px}.inf .b .btn{flex:1}
+.inf .ic{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;font-size:16px;background:color-mix(in srgb,var(--leaf) 16%,transparent);margin-right:8px;vertical-align:middle}
 .pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
 .pc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column}
 .pc.sin{opacity:.75}
@@ -215,6 +219,63 @@ input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10
 @media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}#map{height:380px}}
 @media(max-width:600px){th,td{padding:6px 3px;font-size:13px}.rt th:last-child,.rt td:last-child{display:none}.sm{grid-template-columns:minmax(0,1fr) 70px 3.4em 4em}.sm svg{width:70px}.hide-s{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+/* ---------- estructura de aplicación: barra superior, menú lateral (computadora) o barra inferior (celular) ---------- */
+.memb{display:none}
+.top{position:sticky;top:0;z-index:1500;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+.top .in{max-width:none;padding:8px 16px;flex-wrap:nowrap;gap:10px}
+.top .brand{display:flex;align-items:center;gap:10px;min-width:0}.top .brand img{height:30px;width:auto}.top .brand b{font:700 18px "Barlow Semi Condensed",sans-serif;color:var(--mora2);white-space:nowrap}
+.wsel{display:flex;align-items:center;gap:4px;margin:0 auto}.wsel select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-weight:600;max-width:46vw}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer;flex:none}
+.ib:hover{background:var(--card);border-color:var(--line)}.ib:disabled{opacity:.3;cursor:default;background:none;border-color:transparent}
+.ib svg,.nv svg,.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top .u{flex-wrap:nowrap;gap:2px}.top .who{font-size:13px;color:var(--mut);text-align:right;line-height:1.15;margin-right:6px}.top .who b{display:block;font:600 14px Barlow,sans-serif;color:var(--ink)}
+.side{position:fixed;left:0;top:57px;bottom:0;width:236px;border-right:1px solid var(--line);background:var(--bg);overflow:auto;padding:14px 10px 20px;z-index:1400}
+.side .nv{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600;cursor:pointer;text-align:left;text-decoration:none}
+.side .nv:hover{background:var(--card)}.side .nv[aria-current=page]{background:color-mix(in srgb,var(--mora2) 12%,transparent);color:var(--mora2)}
+.side h4{margin:18px 12px 6px;font:600 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.side .pl{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;font-size:15px;text-align:left}
+.side .pl:hover{background:var(--card)}.side .pl[aria-current=page]{background:var(--card);font-weight:700}.side .pl small{margin-left:auto;color:var(--mut);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:#a39ca2}.dot.n2{background:#d93b3b}.dot.n1{background:#f0a020}.dot.n0{background:#2e9e5b}
+.wrap{max-width:1180px}
+@media(min-width:1000px){.wrap{margin-left:236px;margin-right:auto;padding-left:max(28px,3vw);padding-right:max(28px,3vw)}.toast{margin-left:118px}}
+@media(max-width:999px){.side{display:none}.wrap{padding-bottom:96px}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:1500;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .bnav .nv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;background:none;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;text-decoration:none}
+  .bnav .nv[aria-current=page]{color:var(--mora2)}.top .who,.top .brand b{display:none}.toast{bottom:84px}}
+@media(min-width:1000px){.bnav{display:none}}
+@media(max-width:600px){.top .in{padding:6px 8px;gap:4px}.top .brand img{height:24px}.wsel{gap:0}.wsel select{max-width:40vw;padding:0 6px}.ib{width:36px}.top [data-instalar]{display:none}}
+/* descripciones al pasar el cursor */
+[data-tip]{position:relative}
+@media(hover:hover){[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);z-index:3000;width:max-content;max-width:260px;
+  background:#1d171c;color:#fff;font:500 13px/1.35 Barlow,sans-serif;padding:7px 10px;border-radius:8px;box-shadow:0 4px 14px #0004;pointer-events:none;white-space:normal;text-align:left;text-transform:none;letter-spacing:0}
+  [data-tip].tl:hover::after{left:0;transform:none}[data-tip].tr:hover::after{left:auto;right:0;transform:none}[data-tip].tu:hover::after{top:auto;bottom:calc(100% + 8px)}}
+.pg-h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:4px 0 16px}.pg-h h1{margin:0}.pg-h .sub{margin:2px 0 0}
+.lead{font-size:clamp(18px,2.2vw,22px);line-height:1.35;margin:0 0 14px;max-width:62ch}
+.est{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.est a{display:block;border-radius:14px;padding:12px 14px;color:#fff;text-decoration:none}.est a b{display:block;font:700 34px/1 "Barlow Semi Condensed",sans-serif}.est a span{font-weight:600}.est a small{display:block;font-size:13px;opacity:.9;margin-top:2px}
+.est .e2{background:#d93b3b}.est .e1{background:#e08f10}.est .e0{background:#2e9e5b}.est .e9{background:#8f888e}
+@media(max-width:600px){.est{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ini{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:860px){.ini{grid-template-columns:minmax(0,1fr)}}
+.ini h2{margin-top:0}
+.lst{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lst li+li{border-top:1px solid var(--line)}
+.lst button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;padding:11px 14px;border:0;background:var(--bg);text-align:left;cursor:pointer;color:inherit}
+.lst button:hover{background:var(--card)}.lst b{font-size:16px}.lst small{grid-column:2/3;color:var(--mut);font-size:14px;line-height:1.3}.lst .go{grid-row:1/3;grid-column:3;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;font-family:Barlow,sans-serif;letter-spacing:0}.pill.n2{background:#d93b3b}.pill.n1{background:#e08f10}.pill.n0{background:#2e9e5b}.pill.n9{background:#8f888e}
+.lnk{display:inline-flex;align-items:center;gap:6px;color:var(--mora2);font-weight:600;text-decoration:none;border:0;background:none;cursor:pointer;padding:8px 0;min-height:40px}
+.cli{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;background:var(--card);text-decoration:none;color:inherit}
+.cli:hover{border-color:color-mix(in srgb,var(--mora2) 45%,var(--line))}.cli .go{margin-left:auto;color:var(--mut)}
+.pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.pk{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--bg);text-align:left;cursor:pointer;color:inherit;font:inherit}
+.pk:hover{border-color:color-mix(in srgb,var(--mora2) 45%,var(--line));box-shadow:0 2px 10px #0000000d}.pk.sin{opacity:.7}
+.pk .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.pk h3{margin:0;font:700 22px/1.1 "Barlow Semi Condensed",sans-serif}.pk .mt{color:var(--mut);font-size:14px}
+.pk .ri{display:grid;grid-template-columns:minmax(0,1fr) 70px 3.6em;gap:8px;align-items:center;font-size:14px}.pk .ri .bar{min-width:0}.pk .ri b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.psw{display:flex;align-items:center;gap:4px;margin-left:auto}.psw select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-weight:700}
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 18px;overflow-x:auto}
+.tabs2 button{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs2 button[aria-selected=true]{color:var(--mora2);border-bottom-color:var(--mora2)}
+
 </style>
 </head>
 <body>
@@ -225,6 +286,7 @@ input.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10
 <script src="../geo.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script src="xlsx.js"></script>
+<script src="informe.js"></script>
 <script>
 {
 const KEY='mip.tablero';
@@ -279,7 +341,7 @@ function prep(d){
 }
 const orden=a=>[...a].sort((p,q)=>{const n=s=>s.split(/[^0-9A-Za-z]+/)[0];const A=n(p),B=n(q);const ia=/^\d/.test(A),ib=/^\d/.test(B);if(ia&&ib)return +A-+B||p.localeCompare(q);if(ia!==ib)return ia?1:-1;return p.localeCompare(q)});
 const listaPantes=()=>orden([...new Set([...D.pantes.filter(p=>p.activo!==false).map(p=>p.pante),...Object.keys(X.byPW)])]);
-const plagaN=k=>k==='trips'?'Trips por flor':(X.plagas[k]||{n:k}).n;
+const plagaN=k=>k==='estado'?'Estado general':k==='trips'?'Trips por flor':(X.plagas[k]||{n:k}).n;
 const esTrips=k=>k==='trips';
 const perFoco=(n,i)=>{const s=Math.ceil(n/5);return Math.max(0,Math.min(s,n-i*s))};
 function tripsDe(m){const t=X.trips[m.id];if(!t||!t.filter(Boolean).length)return null;const pp=[0,1,2,3,4].map(i=>t[i]?Math.round((t[i][0]+t[i][1]+t[i][2])/3):null);const v=pp.filter(x=>x!=null);return {pp,pg:Math.round(v.reduce((a,b)=>a+b,0)/v.length)}}
@@ -333,12 +395,44 @@ function vClima(w){
   return `<h2>Clima y riesgo</h2>
   ${lv.aviso?`<div class="cl-av" role="status"><b>Lluvia en las próximas ${lv.horas} horas:</b> ${String(lv.mm).replace('.',',')} mm${lv.prob!=null?', probabilidad '+lv.prob+' %':''}${lv.desde?', desde las '+lv.desde:''}. ${admin?'Una aplicación foliar podría lavarse antes de secar; conviene posponerla o usar adherente.':'Considere posponer aplicaciones foliares.'}</div>`:''}
   ${tabla}
-  ${sem?`<p class="cl-sem"><b>Semana ${isoSem(w)}:</b> ${sem}</p>`:''}
+  ${sem?`<p class="cl-sem"><b>Semana ${semN(w)}:</b> ${sem}</p>`:''}
   <p class="cl-pie">Datos de Open-Meteo para la zona de la finca${c.act?' · actualizado '+fHora(c.act):''}.${admin?` Riesgo calculado con el clima: botrytis por horas con humedad de 90 % o más entre ${p.BOTRYTIS_T_MIN} y ${p.BOTRYTIS_T_MAX} °C (medio desde ${p.BOTRYTIS_HORAS_MEDIO} h, alto desde ${p.BOTRYTIS_HORAS_ALTO} h; la lluvia lo sube un nivel); ácaros por días secos con máxima de ${p.ACAROS_T_MAX} °C o más y humedad media de ${p.ACAROS_HR_MAX} % o menos; trips por días secos con máxima de ${p.TRIPS_T_MAX} °C o más. En computadora, pase el cursor sobre un nivel para ver el motivo. Los umbrales se cambian en la hoja «Ajustes clima».${viejo&&c.error?' Última consulta a Open-Meteo sin éxito: '+esc(c.error)+'.':''}`:''}</p>`;
 }
 
 /* ---------- vistas ---------- */
+const IC={inicio:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',pantes:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+  informes:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',clima:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+  act:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',salir:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>',inst:'<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  izq:'<path d="M15 5l-7 7 7 7"/>',der:'<path d="M9 5l7 7-7 7"/>',ir:'<path d="M9 6l6 6-6 6"/>'};
+const ic=(k,c)=>`<svg class="${c||'ico'}" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+const semN=f=>InformeMIP.semFormato(lunes(f));
+const SECS=[['inicio','Inicio','Resumen de la semana en toda la finca'],['pantes','Pantes','Estado de cada pante'],['informes','Informes','Descargar el informe MIP en PDF o Excel'],['clima','Clima','Pronóstico y riesgo por clima']];
+const secHash=()=>{const m=/^#s=(\w+)$/.exec(location.hash);return m?m[1]:'inicio'};
+/* estado de un pante en una semana: el problema más alto decide el semáforo (50 % o más, o más de 10 trips por flor: actuar; 25 % o más, o 3 trips: atención) */
+const DESC=k=>{if(k==='trips')return 'Trips en las flores: afecta que la fruta cuaje.';const i=InformeMIP.COD.indexOf(k);return i<0?'':InformeMIP.SIMPLE[i].charAt(0).toUpperCase()+InformeMIP.SIMPLE[i].slice(1)+'.'};
+const NIVT=['Bien','Atención','Actuar'];
+function estadoP(m){
+  if(!m)return null;const r=X.inc[m.id]||{};
+  const it=Object.keys(r).filter(k=>r[k][0]>0).map(k=>{const v=Math.round(r[k][0]/m.n*100);return {k,v,c:r[k][0],niv:v>=50?2:v>=25?1:0}});
+  const t=tripsDe(m);if(t)it.push({k:'trips',v:t.pg,niv:t.pg>10?2:t.pg>=3?1:0});
+  it.sort((a,b)=>b.niv-a.niv||(esTrips(b.k)?b.v*5:b.v)-(esTrips(a.k)?a.v*5:a.v));
+  return {niv:it.reduce((a,x)=>Math.max(a,x.niv),0),it};
+}
+const valTxt=x=>esTrips(x.k)?`${x.v} trips por flor`:`${x.v}% de las plantas`;
+const TIP_EST='Actuar: algún problema en 50 % o más de las plantas, o más de 10 trips por flor. Atención: 25 a 49 %, o 3 a 10 trips por flor. Bien: todo por debajo.';
+
 function header(){
+  const sec=panteHash()?'pantes':secHash();const w=X&&X.weeks.length?X.weeks[V.wi]:null;const ps=X?listaPantes():[];const pa=panteHash();
+  const navs=SECS.map(([k,l,t])=>`<a class="nv" href="#${k==='inicio'?'':'s='+k}" ${sec===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span></a>`).join('');
+  return `<header class="top"><div class="in"><div class="brand"><img src="../logo.png" alt="Berry Natural"><b>Monitoreo MIP</b></div>
+  ${w?`<div class="wsel"><button class="ib" data-wi="${V.wi-1}" ${V.wi?'':'disabled'} data-tip="Semana anterior" aria-label="Semana anterior">${ic('izq')}</button>
+    <select id="selW" aria-label="Semana">${X.weeks.map((x,i)=>`<option value="${i}" ${i===V.wi?'selected':''}>Semana ${semN(x)} · ${fF(x).slice(0,5)} al ${fF(masDias(x,6)).slice(0,5)}</option>`).join('')}</select>
+    <button class="ib" data-wi="${V.wi+1}" ${V.wi<X.weeks.length-1?'':'disabled'} data-tip="Semana siguiente" aria-label="Semana siguiente">${ic('der')}</button></div>`:''}
+  <div class="u"><span class="who"><b>${esc(T.nombre||T.usuario)}</b>${esc(ROL[T.rol]||T.rol)}</span><button class="ib" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''} data-tip="Instalar el tablero en este equipo" aria-label="Instalar">${ic('inst')}</button><button class="ib" data-act="recargar" data-tip="Traer los datos más recientes" aria-label="Actualizar">${ic('act')}</button><button class="ib tr" data-act="salir" data-tip="Cerrar sesión" aria-label="Salir">${ic('salir')}</button></div></div></header>
+  <nav class="side" aria-label="Secciones">${navs}${w?`<h4>Pantes · semana ${semN(w)}</h4>${ps.map(p=>{const m=(X.byPW[p]||{})[w];const e=estadoP(m);return `<button class="pl" data-p="${esc(p)}" ${pa===p?'aria-current="page"':''}><i class="dot ${e?'n'+e.niv:''}"></i>${esc(p)}<small>${e?NIVT[e.niv]:'sin revisar'}</small></button>`}).join('')}`:''}</nav>
+  <nav class="bnav" aria-label="Secciones">${SECS.map(([k,l])=>`<a class="nv" href="#${k==='inicio'?'':'s='+k}" ${sec===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span></a>`).join('')}</nav>`;
+}
+function headerViejo(){
   return `<div class="memb"><img src="../logo.png" alt="Berry Natural"><div class="t">Berry Natural, S.A.</div><p>Finca El Porvenir · Barberena, Santa Rosa</p></div><header class="top"><div class="in"><b>Monitoreo MIP</b><div class="u"><span>${esc(T.nombre||T.usuario)}</span><span class="ro">${esc(ROL[T.rol]||T.rol)}</span><button class="tb" data-instalar ${window.MIP_INSTALADA&&MIP_INSTALADA()?'hidden':''}>Instalar</button><button class="tb" data-act="recargar" title="Traer los datos más recientes">Actualizar</button><button class="tb" data-act="salir">Salir</button></div></div></header>`;
 }
 const ICO={u:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
@@ -378,12 +472,12 @@ function vLogin(msg){
   <p class="lg-firma">Berry Natural, S.A. · ${new Date().getFullYear()}</p></div></section></main>`;
 }
 function chips(keys){
-  return `<div class="chips" role="group" aria-label="Plaga o enfermedad" style="margin-bottom:12px">${keys.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===V.pk}">${esc(plagaN(k))}</button>`).join('')}</div>`;
+  return `<div class="chips" role="group" aria-label="Colorear el mapa por" style="margin-bottom:12px">${keys.map((k,i)=>`<button class="chip${i?'':' tl'}" data-k="${esc(k)}" aria-pressed="${k===V.pk}" data-tip="${k==='estado'?esc(TIP_EST):esc(DESC(k))}">${esc(plagaN(k))}</button>`).join('')}</div>`;
 }
 function semanas(p){
   const by=p?(X.byPW[p]||{}):null;
   return `<div class="segw" role="group" aria-label="Semana"><button class="sa" data-wi="${V.wi-1}" ${V.wi?'':'disabled'} aria-label="Semana anterior">‹</button>
-  <div class="sl" id="sl">${X.weeks.map((w,i)=>{const hay=by?!!by[w]:listaPantes().some(q=>(X.byPW[q]||{})[w]);return `<button class="sb${i===V.wi?' on':''}${hay?'':' nd'}" data-wi="${i}" aria-pressed="${i===V.wi}" title="Del ${fF(w)} al ${fF(masDias(w,6))}${hay?'':' · sin monitoreo'}">S${isoSem(w)}<small>${fF(w).slice(0,5)}</small></button>`}).join('')}</div>
+  <div class="sl" id="sl">${X.weeks.map((w,i)=>{const hay=by?!!by[w]:listaPantes().some(q=>(X.byPW[q]||{})[w]);return `<button class="sb${i===V.wi?' on':''}${hay?'':' nd'}" data-wi="${i}" aria-pressed="${i===V.wi}" title="Del ${fF(w)} al ${fF(masDias(w,6))}${hay?'':' · sin monitoreo'}">S${semN(w)}<small>${fF(w).slice(0,5)}</small></button>`}).join('')}</div>
   <button class="sa" data-wi="${V.wi+1}" ${V.wi<X.weeks.length-1?'':'disabled'} aria-label="Semana siguiente">›</button></div>`;
 }
 /* datos de un pante en una semana, para las tarjetas y el PDF */
@@ -407,6 +501,51 @@ function tarjeta(d){
   <dt>Observaciones</dt><dd>${m.obs?esc(m.obs):'<span class="empty">Sin observaciones</span>'}</dd></dl>
   <button class="btn mor" data-p="${esc(p)}">Ver detalle del pante ›</button></article>`;
 }
+function vInicio(){
+  const w=X.weeks[V.wi];const ps=listaPantes();const E={};ps.forEach(p=>E[p]=estadoP((X.byPW[p]||{})[w]));
+  const mon=ps.filter(p=>E[p]),sin=ps.filter(p=>!E[p]);const n=[0,1,2].map(k=>mon.filter(p=>E[p].niv===k).length);
+  const msR=Object.values(X.byPW).flatMap(o=>Object.entries(o).filter(([k])=>k<=w&&k>masDias(w,-28)).map(e=>e[1]));
+  const keys=['estado',...destacadas(msR)];if(!keys.includes(V.pk))V.pk='estado';const k=V.pk;
+  const ord=mon.slice().sort((a,b)=>E[b].niv-E[a].niv||((E[b].it[0]||{}).v||0)-((E[a].it[0]||{}).v||0));
+  const trat=p=>X.apl.some(a=>a.pante===p&&a.wk===w);
+  const pl=(c,t)=>`${c} ${c===1?'pante':'pantes'}${t}`;
+  const lead=!mon.length?`Todavía no hay pantes revisados en la semana ${semN(w)}.`:`Esta semana se revisaron <b>${mon.length} de ${ps.length} pantes</b>. ${n[2]?`<b style="color:#c62f2f">${pl(n[2],n[2]===1?' necesita acción':' necesitan acción')}</b>`:'Ninguno necesita acción'}${n[1]?`, ${pl(n[1],' en atención')}`:''}${n[0]?` y ${pl(n[0],' bien')}`:''}.`;
+  const c=CLI();const hoy=c?c.dias.find(d=>d.f===c.hoy):null;
+  return header()+`<main class="wrap">
+  <div class="pg-h"><div><h1>Semana ${semN(w)}</h1><p class="sub">Del ${fF(w)} al ${fF(masDias(w,6))}</p></div></div>
+  <p class="lead">${lead}</p>
+  <div class="est"><a class="e2 tl" href="#s=pantes" data-tip="${TIP_EST}"><b>${n[2]}</b><span>Actuar</span><small>problema en nivel alto</small></a><a class="e1" href="#s=pantes" data-tip="${TIP_EST}"><b>${n[1]}</b><span>Atención</span><small>nivel medio, vigilar</small></a>
+    <a class="e0" href="#s=pantes" data-tip="${TIP_EST}"><b>${n[0]}</b><span>Bien</span><small>todo en nivel bajo</small></a><a class="e9 tr" href="#s=pantes" data-tip="${sin.length?'Sin revisar: '+esc(sin.join(', ')):'Se revisaron todos los pantes'}"><b>${sin.length}</b><span>Sin revisar</span><small>${sin.length?'sin monitoreo esta semana':'se revisaron todos'}</small></a></div>
+  <div class="ini"><section><h2>Mapa de la finca</h2>${chips(keys)}
+    <div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca"></div><div class="lbl">Finca El Porvenir<small>${k==='estado'?'Estado de cada pante':esc(plagaN(k))} · semana ${semN(w)}</small></div></div>
+    <div class="leg">${k==='estado'?`<div style="--c:#d93b3b">Actuar</div><div style="--c:#e08f10">Atención</div><div style="--c:#2e9e5b">Bien</div>`:stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}<div style="--c:#8a8f86">Sin monitoreo</div></div>
+    <p class="sub" style="font-size:14px;margin-top:8px">Toque un pante en el mapa para ver su detalle.</p></section>
+  <section><h2>Pantes que requieren atención</h2>
+    ${ord.length?`<ul class="lst">${ord.slice(0,6).map(p=>{const e=E[p],x=e.it[0];return `<li><button data-p="${esc(p)}"><i class="dot n${e.niv}"></i><b>Pante ${esc(p)} <span class="pill n${e.niv}" style="margin-left:6px">${NIVT[e.niv]}</span></b><small>${x?`${esc(plagaN(x.k))}: ${valTxt(x)}`:'Sin problemas encontrados'} · ${trat(p)?'con tratamiento esta semana':'sin tratamiento registrado'}</small><span class="go">${ic('ir')}</span></button></li>`}).join('')}</ul>`:'<p class="empty">Sin pantes revisados esta semana.</p>'}
+    <a class="lnk" href="#s=pantes">Ver todos los pantes ${ic('ir')}</a>
+    ${hoy?`<a class="cli" href="#s=clima">${ic('clima')}<span><b>Hoy ${Math.round(hoy.tn)}–${Math.round(hoy.tx)} °C</b><br><span style="color:var(--mut);font-size:14px">Riesgo por clima: botrytis ${RN[hoy.r[0]].toLowerCase()}, ácaros ${RN[hoy.r[1]].toLowerCase()}, trips ${RN[hoy.r[2]].toLowerCase()}</span></span><span class="go">${ic('ir')}</span></a>`:''}
+    <a class="cli" href="#s=informes">${ic('informes')}<span><b>Informe MIP de la semana ${semN(w)}</b><br><span style="color:var(--mut);font-size:14px">Formato oficial y resumen para gerencia, en PDF o Excel</span></span><span class="go">${ic('ir')}</span></a>
+  </section></div></main>`;
+}
+function vPantes(){
+  const w=X.weeks[V.wi];const ps=listaPantes();
+  const it=ps.map(p=>{const m=(X.byPW[p]||{})[w];return {p,m,e:estadoP(m),ap:X.apl.filter(a=>a.pante===p&&a.wk===w)}}).sort((a,b)=>(b.e?b.e.niv+1:0)-(a.e?a.e.niv+1:0));
+  return header()+`<main class="wrap"><div class="pg-h"><div><h1>Pantes</h1><p class="sub">Semana ${semN(w)} · del ${fF(w)} al ${fF(masDias(w,6))} · del más urgente al menos urgente</p></div></div>
+  <div class="pgr">${it.map(({p,m,e,ap})=>`<button class="pk${m?'':' sin'}" data-p="${esc(p)}"><div class="hd"><h3>Pante ${esc(p)}</h3><span class="pill n${e?e.niv:9}">${e?NIVT[e.niv]:'Sin revisar'}</span></div>
+    <div class="mt">${m?`${esc(m.etapa)} · revisado el ${fF(m.fecha)} · ${m.n} plantas`:'Sin monitoreo esta semana'}</div>
+    ${e?e.it.slice(0,3).map(x=>`<div class="ri"><span>${esc(plagaN(x.k))}</span>${esTrips(x.k)?'<span></span>':`<span class="bar"><i style="width:${x.v}%;background:${['#e8c020','#e08f10','#d93b3b'][x.niv]}"></i></span>`}<b>${esTrips(x.k)?x.v+' /flor':x.v+'%'}</b></div>`).join('')||'<div class="mt">Sin problemas encontrados.</div>':''}
+    <div class="mt">${ap.length?'Tratamientos: '+esc([...new Set(ap.map(a=>a.tipo.toLowerCase()))].join(', ')):m?'Sin tratamientos esta semana':''}</div></button>`).join('')}</div></main>`;
+}
+function vInformes(){
+  const w=X.weeks[V.wi];const ms=listaPantes().map(p=>(X.byPW[p]||{})[w]).filter(Boolean);const admin=T.rol==='admin';const d=ms.length?'':'disabled';
+  return header()+`<main class="wrap"><div class="pg-h"><div><h1>Informes</h1><p class="sub">Semana ${semN(w)} · del ${fF(w)} al ${fF(masDias(w,6))} · ${ms.length} pantes revisados</p></div></div>
+  <div class="inf"><article><h3><span class="ic">📋</span>Formato oficial MIP-BN</h3><p>Monitoreo de plagas y enfermedades, resumen semanal y evidencias fotográficas, con la muestra contra las plantas con incidencia.</p>
+    <div class="b"><button class="btn mor" data-act="inf-pdf" data-tipo="fiel" ${d} data-tip="Abre el informe listo para guardar como PDF o imprimir">PDF</button><button class="btn" data-act="inf-xls" data-tipo="fiel" ${d} data-tip="Descarga el informe en Excel">Excel</button></div></article>
+  <article><h3><span class="ic">🚦</span>Resumen para gerencia</h3><p>Semáforo por pante, mapa de la finca y decisiones de la semana, en palabras sencillas.</p>
+    <div class="b"><button class="btn mor" data-act="inf-pdf" data-tipo="simple" ${d} data-tip="Abre el resumen listo para guardar como PDF o imprimir">PDF</button><button class="btn" data-act="inf-xls" data-tipo="simple" ${d} data-tip="Descarga el resumen en Excel">Excel</button></div></article></div>
+  <h2>Otros formatos</h2><div class="acts"><button class="btn" data-act="pdf" ${d} data-tip="Una ficha por pante con sus fotos">Resumen por pante (PDF)</button>${admin?`<button class="btn" data-act="mip" ${d} data-tip="Para la macro «Importar desde la app» del Excel MIP">Datos para el Excel MIP</button>`:''}</div></main>`;
+}
+function vClimaS(){const w=X.weeks[V.wi];return header()+`<main class="wrap"><div class="pg-h"><div><h1>Clima</h1><p class="sub">Pronóstico de la zona y riesgo de plagas por clima</p></div></div>${vClima(w).replace('<h2>Clima y riesgo</h2>','')||'<p class="empty">El clima no está activado.</p>'}</main>`}
 function vFinca(){
   const w=X.weeks[V.wi];const ps=listaPantes();
   const msW=ps.map(p=>(X.byPW[p]||{})[w]).filter(Boolean);
@@ -415,20 +554,24 @@ function vFinca(){
   const con=ps.map(p=>(X.byPW[p]||{})[w]).filter(m=>m&&val(m,k)!=null);
   const ap=X.apl.filter(a=>a.wk===w);const admin=T.rol==='admin';
   return header()+`<main class="wrap">
-  <h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1>
+  <h1>Resumen: monitoreo de plagas, semana ${semN(w)}</h1>
   <p class="sub">Del ${fF(w)} al ${fF(masDias(w,6))} · ${msW.length} de ${ps.length} pantes monitoreados</p>
   ${semanas(null)}
-  <div class="acts"><button class="btn mor" data-act="pdf" ${msW.length?'':'disabled'}>Descargar resumen en PDF</button>${admin?`<button class="btn" data-act="mip" ${msW.length?'':'disabled'}>Excel MIP de la semana ${isoSem(w)}</button>`:''}</div>
+  <h2>Informe MIP de la semana ${InformeMIP.semFormato(w)}</h2>
+  <div class="inf"><article><h3><span class="ic">📋</span>Formato oficial MIP-BN</h3><p>Monitoreo de plagas y enfermedades, resumen semanal y evidencias fotográficas, con la muestra contra las plantas con incidencia.</p>
+    <div class="b"><button class="btn mor" data-act="inf-pdf" data-tipo="fiel" ${msW.length?'':'disabled'}>PDF</button><button class="btn" data-act="inf-xls" data-tipo="fiel" ${msW.length?'':'disabled'}>Excel</button></div></article>
+  <article><h3><span class="ic">🚦</span>Resumen para gerencia</h3><p>Semáforo por pante, mapa de la finca y decisiones de la semana, en palabras sencillas.</p>
+    <div class="b"><button class="btn mor" data-act="inf-pdf" data-tipo="simple" ${msW.length?'':'disabled'}>PDF</button><button class="btn" data-act="inf-xls" data-tipo="simple" ${msW.length?'':'disabled'}>Excel</button></div></article></div>
   ${vClima(w)}
   <h2>Mapa de la finca</h2>
   ${chips(keys)}
-  <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con los pantes coloreados por ${esc(plagaN(k))}"></div><div class="lbl">Finca El Porvenir<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div></div>
+  <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con los pantes coloreados por ${esc(plagaN(k))}"></div><div class="lbl">Finca El Porvenir<small>${esc(plagaN(k))} · semana ${semN(w)}</small></div></div>
     <div class="leg">${stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}<div style="--c:#8a8f86">Sin monitoreo</div></div></div>
   <div><div class="kp"><div class="big"><b class="num">${msW.length}<span style="font-size:.45em;color:var(--mut)"> / ${ps.length}</span></b><span>pantes monitoreados esta semana</span></div>
     <div class="m"><b class="num">${con.length?Math.round(con.reduce((a,m)=>a+val(m,k),0)/con.length)+(esTrips(k)?'':'%'):'—'}</b><span>${esc(plagaN(k))}: ${esTrips(k)?'promedio':'incidencia promedio'} de la finca</span></div>
     <div class="m"><b class="num">${new Set(ap.map(a=>a.id.split('~')[0].replace(/\.\d\d$/,''))).size}</b><span>aplicaciones esta semana</span></div></div>
     <p class="sub" style="font-size:14px">${admin?'También puede abrir un pante tocándolo en el mapa. Umbrales de trips del formato MIP (0 ideal, 1–2 precaución, 3–10 alerta, más de 10 infestación); los de plagas y enfermedades son de referencia.':'Toque un pante en el mapa para ver su detalle.'}</p></div></section>
-  <h2>Resumen por pante · semana ${isoSem(w)}</h2>
+  <h2>Resumen por pante · semana ${semN(w)}</h2>
   <div class="pcs">${ps.map(p=>datosPante(p,w)).sort((a,b)=>(!!b.m)-(!!a.m)).map(tarjeta).join('')}</div>
   </main>`;
 }
@@ -439,33 +582,42 @@ function vPante(p){
   const v=val(m,k);let wp=null;for(let i=V.wi-1;i>=0;i--){if(by[X.weeks[i]]){wp=i;break}}const mp=wp!=null?by[X.weeks[wp]]:null;const vp=val(mp,k);
   const dif=v!=null&&vp!=null?v-vp:null;
   const verbo=vp==null?'registra':dif>0?'sube a':dif<0?'baja a':'se mantiene en';
-  const tit=!m?`Pante ${p}: sin monitoreo en la semana ${isoSem(w)}`:v==null?`${plagaN(k)} no aplica en la etapa ${m.etapa}`:esTrips(k)?`Trips en flor ${verbo} ${v} por flor en el pante ${p}`:`${plagaN(k)} ${verbo} ${v}% en el pante ${p}`;
+  const tit=!m?`Pante ${p}: sin monitoreo en la semana ${semN(w)}`:v==null?`${plagaN(k)} no aplica en la etapa ${m.etapa}`:esTrips(k)?`Trips en flor ${verbo} ${v} por flor en el pante ${p}`:`${plagaN(k)} ${verbo} ${v}% en el pante ${p}`;
   const ap=X.apl.filter(a=>a.pante===p&&a.wk===w).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const info=X.pantes[p]||{};const tieneFocos=Array.isArray(info.focos)&&info.focos.length===5;
   const admin=T.rol==='admin';
-  return header()+`<main class="wrap"><button class="back" data-act="finca">‹ Toda la finca</button>
-  <h1>${T.rol==='admin'?esc(tit):'Pante '+esc(p)}</h1>
-  <p class="sub">Semana ${isoSem(w)}${m?` · monitoreo del ${fF(m.fecha)}${m.semP!=null?' · semana '+m.semP+' del pante':''} · ${esc(m.etapa)} · ${m.n} plantas en 5 focos${m.real?' · '+esc(m.real):''}`:` · del ${fF(w)} al ${fF(masDias(w,6))}`}</p>
-  ${semanas(p)}${chips(keys)}
-  <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa del pante ${esc(p)} con mapa de calor de ${esc(plagaN(k))}"></div><div class="lbl">Pante ${esc(p)}<small>${esc(plagaN(k))} · semana ${isoSem(w)}</small></div>
+  const ps=listaPantes();const ix=ps.indexOf(p);const e=estadoP(m);const tab=V.tab||'res';const nf=X.fotos.filter(f=>f.pante===p&&f.wk===w).length;
+  const ant=ps[(ix-1+ps.length)%ps.length],sig=ps[(ix+1)%ps.length];
+  const TABS=[['res','Resumen'],['evo','Evolución'],['fot','Fotos'+(nf?' ('+nf+')':'')],['apl','Aplicaciones']];
+  const nav=`<div class="ph-h"><a class="lnk" href="#s=pantes">${ic('izq')}Todos los pantes</a>
+    <div class="psw"><button class="ib" data-p="${esc(ant)}" data-tip="Pante anterior: ${esc(ant)}" aria-label="Pante anterior">${ic('izq')}</button>
+    <select id="selP" aria-label="Elegir pante">${ps.map(q=>`<option ${q===p?'selected':''}>${esc(q)}</option>`).join('')}</select>
+    <button class="ib tr" data-p="${esc(sig)}" data-tip="Pante siguiente: ${esc(sig)}" aria-label="Pante siguiente">${ic('der')}</button></div></div>`;
+  const tabs=`<div class="tabs2" role="tablist">${TABS.map(([q,l])=>`<button role="tab" data-tab="${q}" aria-selected="${tab===q}">${l}</button>`).join('')}</div>`;
+  return header()+`<main class="wrap">${nav}
+  <div class="pg-h"><div><h1>Pante ${esc(p)} ${e?`<span class="pill n${e.niv}" style="font-size:15px;vertical-align:middle" data-tip="${TIP_EST}">${NIVT[e.niv]}</span>`:''}</h1>
+  <p class="sub">Semana ${semN(w)}${m?` · monitoreo del ${fF(m.fecha)}${m.semP!=null?' · semana '+m.semP+' del pante':''} · ${esc(m.etapa)} · ${m.n} plantas en 5 focos${m.real?' · '+esc(m.real):''}`:` · del ${fF(w)} al ${fF(masDias(w,6))}`}</p></div></div>
+  ${tabs}${tab==='res'||tab==='evo'?(m?`<p class="lead" style="font-size:19px">${esc(tit)}.</p>`:'')+chips(keys):''}<div ${tab==='res'?'':'hidden'}>
+  <section class="main"><div><div class="mapbox"><div id="map" role="img" aria-label="Mapa del pante ${esc(p)} con mapa de calor de ${esc(plagaN(k))}"></div><div class="lbl">Pante ${esc(p)}<small>${esc(plagaN(k))} · semana ${semN(w)}</small></div>
     <div class="mtool" id="mtool">${V.edit?'':admin&&GEO[p]?`<button class="btn" data-act="editar">${tieneFocos?'Editar focos':'Dibujar focos'}</button>`:''}${!V.edit&&!tieneFocos&&GEO[p]?`<div class="msg">${admin?'Dibuje los 5 focos para ver el mapa de calor.':'Los focos de este pante aún no están dibujados: se muestra el valor general.'}</div>`:''}</div></div>
     <div class="leg">${stops(k).map(x=>`<div style="--c:${x[1]}">${x[2]}</div>`).join('')}</div></div>
   <div><div class="kp"><div class="big"><b class="num">${v==null?'—':v+un(k)}</b><span>${esTrips(k)?'promedio de trips por flor':'incidencia general en el pante'}</span></div>
-    <div class="m"><b class="num ${dif>0?'up':dif<0?'down':''}">${dif==null?'—':(dif>0?'▲ +':dif<0?'▼ ':'')+dif+(esTrips(k)?'':' pts')}</b><span>vs. ${wp!=null?'semana '+isoSem(X.weeks[wp]):'monitoreo anterior'}</span></div>
+    <div class="m"><b class="num ${dif>0?'up':dif<0?'down':''}">${dif==null?'—':(dif>0?'▲ +':dif<0?'▼ ':'')+dif+(esTrips(k)?'':' pts')}</b><span>vs. ${wp!=null?'semana '+semN(X.weeks[wp]):'monitoreo anterior'}</span></div>
     <div class="m"><b class="num">${m?m.n:'—'}</b><span>plantas monitoreadas</span></div></div>
     <h2 style="margin-top:4px;display:flex;gap:8px;align-items:center">${SPR}Aplicaciones de la semana</h2>
-    <ul class="apl">${ap.length?ap.map(a=>`<li><span>${fF(a.fecha)}<br>semana ${isoSem(a.fecha)}</span><div><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span> ${esc(a.producto)}${a.dosis?' · '+esc(a.dosis):''}</div></li>`).join(''):'<li class="empty">Sin aplicaciones esta semana.</li>'}</ul></div></section>
-  <section class="two"><div><h2>Evolución de ${esc(plagaN(k).toLowerCase())}</h2><div class="chart" id="ch"><svg id="chs" role="img" aria-label="Gráfico de evolución semanal"></svg></div></div>
+    <ul class="apl">${ap.length?ap.map(a=>`<li><span>${fF(a.fecha)}<br>semana ${semN(a.fecha)}</span><div><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span> ${esc(a.producto)}${a.dosis?' · '+esc(a.dosis):''}</div></li>`).join(''):'<li class="empty">Sin aplicaciones esta semana.</li>'}</ul></div></section>
+  <section class="two"><div><h2>Resumen de la semana ${semN(w)}</h2>${m?resumen(m):'<p class="empty">Sin monitoreo esta semana.</p>'}</div>
+    <div><h2>Observaciones</h2><p>${m&&m.obs?esc(m.obs):'<span class="empty">Sin observaciones.</span>'}</p>${m?`<p class="sub" style="font-size:14px">Hora ${esc(m.hi)}${m.hf?'–'+esc(m.hf):''}${m.clima?' · '+esc(m.clima):''}${m.sup?' · supervisor '+esc(m.sup):''}</p>`:''}</div></section></div>
+  <div ${tab==='evo'?'':'hidden'}>
+  <section class="two"><div><h2 style="margin-top:0">Evolución de ${esc(plagaN(k).toLowerCase())}</h2><div class="chart" id="ch"><svg id="chs" role="img" aria-label="Gráfico de evolución semanal"></svg></div></div>
     <div><h2>Plagas más sobresalientes</h2><div id="sms">${keys.map(q=>{const ser=X.weeks.map(x=>val(by[x],q));const nn=ser.filter(x=>x!=null);const mx=Math.max(...nn,esTrips(q)?5:10);const cur=ser[V.wi];const prev=wp!=null?ser[wp]:null;const d=cur!=null&&prev!=null?cur-prev:null;
       return `<button class="sm" data-k="${esc(q)}" aria-pressed="${q===k}"><span>${esc(plagaN(q))}</span>${spark(ser,mx)}<span class="n">${cur==null?'—':cur+un(q)}</span><span class="n ${d>0?'up':d<0?'down':''}">${d==null?'':d>0?'▲'+d:d<0?'▼'+(-d):'='}</span></button>`}).join('')}</div></div></section>
   <h2>Historial del mapa de calor: ${esc(plagaN(k).toLowerCase())}</h2>
   <p class="sub">Toque una semana para verla en el mapa.${tieneFocos||T.rol!=='admin'?'':' Mientras el pante no tenga focos dibujados, cada semana se pinta con su valor general.'}</p>
-  <div class="hm" id="hm">${X.weeks.map((x,i)=>[x,i]).filter(([x])=>by[x]).slice(-12).map(([x,i])=>{const vv=val(by[x],k);return `<button data-wi="${i}" aria-pressed="${i===V.wi}"><img data-mini="${i}" alt="Semana ${isoSem(x)}: ${vv==null?'no aplica':vv+un(k)}"><span><b>S${isoSem(x)}</b> · ${vv==null?'—':vv+un(k)}</span></button>`}).join('')}</div>
-  <section class="two"><div><h2>Resumen de la semana ${isoSem(w)}</h2>${m?resumen(m):'<p class="empty">Sin monitoreo esta semana.</p>'}</div>
-    <div><h2>Observaciones</h2><p>${m&&m.obs?esc(m.obs):'<span class="empty">Sin observaciones.</span>'}</p>${m?`<p class="sub" style="font-size:14px">Hora ${esc(m.hi)}${m.hf?'–'+esc(m.hf):''}${m.clima?' · '+esc(m.clima):''}${m.sup?' · supervisor '+esc(m.sup):''}</p>`:''}</div></section>
-  <h2>Fotos de la semana ${isoSem(w)}</h2>${fotosHTML(p,w)}
-  <h2 class="hh">${SPR}Historial de aplicaciones del pante ${esc(p)}</h2>
-  <p class="sub">Resaltadas: semana seleccionada.</p>${historial(p,w)}
+  <div class="hm" id="hm">${X.weeks.map((x,i)=>[x,i]).filter(([x])=>by[x]).slice(-12).map(([x,i])=>{const vv=val(by[x],k);return `<button data-wi="${i}" aria-pressed="${i===V.wi}"><img data-mini="${i}" alt="Semana ${semN(x)}: ${vv==null?'no aplica':vv+un(k)}"><span><b>S${semN(x)}</b> · ${vv==null?'—':vv+un(k)}</span></button>`}).join('')}</div></div>
+  <div ${tab==='fot'?'':'hidden'}><h2 style="margin-top:0">Fotos de la semana ${semN(w)}</h2>${fotosHTML(p,w)}</div>
+  <div ${tab==='apl'?'':'hidden'}><h2 class="hh" style="margin-top:0">${SPR}Historial de aplicaciones del pante ${esc(p)}</h2>
+  <p class="sub">Resaltadas: semana seleccionada.</p>${historial(p,w)}</div>
   ${admin&&m?`<p class="note">Administrador: <button class="btn dan" data-act="del-mon" data-id="${esc(m.id)}">Eliminar el monitoreo del ${fF(m.fecha)}</button> Borra el monitoreo y sus fotos del servidor (no del teléfono).</p>`:''}
   </main>`;
 }
@@ -539,7 +691,7 @@ function cerrarFoto(){const el=$('#vis');if(el)el.remove();removeEventListener('
 function historial(p,w){
   const h=X.apl.filter(a=>a.pante===p).sort((a,b)=>b.fecha.localeCompare(a.fecha));
   if(!h.length)return '<p class="empty">Aún no hay aplicaciones registradas en este pante.</p>';
-  return `<div class="scroll"><table class="hist"><thead><tr><th>Semana de aplicación</th><th>Fecha de aplicación</th><th>Tipo</th><th>Producto</th><th class="hide-s">Dosis</th></tr></thead><tbody>${h.map(a=>`<tr class="${a.wk===w?'cw':a.wk>w?'fut':''}"><td class="n">Semana ${isoSem(a.fecha)}</td><td class="n">${fF(a.fecha)}</td><td><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span></td><td>${esc(a.producto)}${a.obs?'<div class="dt" style="margin:0;white-space:normal">'+esc(a.obs)+'</div>':''}</td><td class="hide-s">${esc(a.dosis)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table class="hist"><thead><tr><th>Semana de aplicación</th><th>Fecha de aplicación</th><th>Tipo</th><th>Producto</th><th class="hide-s">Dosis</th></tr></thead><tbody>${h.map(a=>`<tr class="${a.wk===w?'cw':a.wk>w?'fut':''}"><td class="n">Semana ${semN(a.fecha)}</td><td class="n">${fF(a.fecha)}</td><td><span class="tp ${tpC(a.tipo)}">${esc(a.tipo)}</span></td><td>${esc(a.producto)}${a.obs?'<div class="dt" style="margin:0;white-space:normal">'+esc(a.obs)+'</div>':''}</td><td class="hide-s">${esc(a.dosis)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function drawChart(p){
   const s=$('#chs');if(!s)return;const W=s.clientWidth,H=s.clientHeight;const k=V.pk;const by=X.byPW[p]||{};
@@ -550,11 +702,11 @@ function drawChart(p){
   const c=CLI();
   if(c){const lw=X.weeks.map(w=>{const ds=c.dias.filter(d=>d.f>=w&&d.f<=masDias(w,6)&&d.f<=c.hoy);return ds.length?{ll:ds.reduce((a,d)=>a+d.ll,0),hr:Math.round(ds.reduce((a,d)=>a+d.hr,0)/ds.length),hm:ds.reduce((a,d)=>a+d.hm,0)}:null});
     const lmx=Math.max(20,...lw.map(x=>x?x.ll:0));const bw=Math.max(5,Math.min(24,pw/Math.max(n,1)*.45));
-    lw.forEach((x,i)=>{if(!x)return;const bh=x.ll/lmx*ph*.4;o+=`<g class="llv"><title>Semana ${isoSem(X.weeks[i])}: lluvia ${String(r1(x.ll)).replace('.',',')} mm · humedad media ${x.hr} % · ${x.hm} h húmedas</title><rect x="${Xp(i)-bw/2}" y="${mt+ph-Math.max(bh,1)}" width="${bw}" height="${Math.max(bh,1)}" rx="2" fill="#4f9bd0" opacity=".38"/></g>`});
+    lw.forEach((x,i)=>{if(!x)return;const bh=x.ll/lmx*ph*.4;o+=`<g class="llv"><title>Semana ${semN(X.weeks[i])}: lluvia ${String(r1(x.ll)).replace('.',',')} mm · humedad media ${x.hr} % · ${x.hm} h húmedas</title><rect x="${Xp(i)-bw/2}" y="${mt+ph-Math.max(bh,1)}" width="${bw}" height="${Math.max(bh,1)}" rx="2" fill="#4f9bd0" opacity=".38"/></g>`});
     o+=`<rect x="${W-mr-226}" y="${mt-5}" width="14" height="10" rx="2" fill="#4f9bd0" opacity=".5"/><text x="${W-mr-207}" y="${mt+4}">lluvia semanal</text>`}
   const rel=tiposDe(k);
   X.weeks.forEach((w,i)=>{const a=X.apl.filter(x=>x.pante===p&&x.wk===w&&(!rel||rel.includes(x.tipo)));if(a.length)o+=`<g><title>${esc(a.map(x=>x.tipo+': '+x.producto+' ('+fF(x.fecha)+')').join(' · '))}</title><use href="#spr" x="${Xp(i)-10}" y="${H-mb+8}" width="20" height="20"/></g>`});
-  const every=Math.ceil(n/(W/48));X.weeks.forEach((w,i)=>{if(i%every===0||i===V.wi)o+=`<text x="${Xp(i)}" y="${H-mb+44}" text-anchor="middle" ${i===V.wi?'font-weight="700"':''}>S${isoSem(w)}</text>`});
+  const every=Math.ceil(n/(W/48));X.weeks.forEach((w,i)=>{if(i%every===0||i===V.wi)o+=`<text x="${Xp(i)}" y="${H-mb+44}" text-anchor="middle" ${i===V.wi?'font-weight="700"':''}>S${semN(w)}</text>`});
   let d='',pen=false;ser.forEach((v,i)=>{if(v==null){return}d+=(pen?'L':'M')+Xp(i)+' '+Y(v);pen=true});
   o+=`<path d="${d}" fill="none" stroke="var(--mora2)" stroke-width="3"/>`;
   ser.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${Xp(i)}" cy="${Y(v)}" r="${i===V.wi?7:4}" fill="${i===V.wi?'var(--mora2)':'var(--bg)'}" stroke="var(--mora2)" stroke-width="2.5"/>`});
@@ -582,12 +734,13 @@ function enAnillos(rs,lat,lng){return rs.some(R=>{let c=false;for(let i=0,j=R.le
 function dibFinca(){
   const map=mapaBase();if(!map)return;const w=X.weeks[V.wi];const k=V.pk;const all=[];
   listaPantes().concat(Object.keys(GEO).filter(p=>!listaPantes().includes(p))).forEach(p=>{const rs=anillos(p);if(!rs.length)return;const m=(X.byPW[p]||{})[w];const v=val(m,k);
-    const fill=m?(v==null?'#8a8f86':rgb(color(k,v))):'#8a8f86';
+    const e=k==='estado'?estadoP(m):null;
+    const fill=k==='estado'?(e?['#2e9e5b','#e08f10','#d93b3b'][e.niv]:'#8a8f86'):m?(v==null?'#8a8f86':rgb(color(k,v))):'#8a8f86';
     rs.forEach(r=>all.push(...r));
     const pg=L.polygon(rs,{color:'#fff',weight:2,fillColor:fill,fillOpacity:m?.62:.25}).addTo(map);
-    pg.bindTooltip(`${esc(p)}<small>${m?(v==null?'no aplica':v+(esTrips(k)?' /flor':'%')):'sin monitoreo'}</small>`,{permanent:true,direction:'center',className:'ptl'});
+    pg.bindTooltip(`${esc(p)}<small>${k==='estado'?(e?NIVT[e.niv]:'sin monitoreo'):m?(v==null?'no aplica':v+(esTrips(k)?' /flor':'%')):'sin monitoreo'}</small>`,{permanent:true,direction:'center',className:'ptl'});
     pg.on('click',()=>abrir(p))});
-  if(all.length){map.fitBounds(L.latLngBounds(all),{padding:[14,14]});map.setZoom(Math.min(ZMAX,map.getZoom()+ZFINCA),{animate:false})}
+  if(all.length)map.fitBounds(L.latLngBounds(all),{padding:[14,14]});
 }
 function calorURL(rs,fc,vals,k,o={}){
   const pts=rs.flat();const la0=Math.min(...pts.map(p=>p[0])),la1=Math.max(...pts.map(p=>p[0])),lo0=Math.min(...pts.map(p=>p[1])),lo1=Math.max(...pts.map(p=>p[1]));
@@ -643,7 +796,19 @@ function hojaMIP(m,nombre){
 function excelMIP(){
   const w=X.weeks[V.wi];const ms=listaPantes().map(p=>(X.byPW[p]||{})[w]).filter(Boolean);if(!ms.length)return toast('No hay monitoreos esta semana');
   const used=new Set();const blob=xlsx(ms.map(m=>{let n=('MIP '+String(m.pante).replace(/[\\\/?*\[\]:]/g,'-')).slice(0,28);let b=n,k=2;while(used.has(n))n=b+' '+k++;used.add(n);return hojaMIP(m,n)}));
-  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='MIP_semana_'+isoSem(w)+'_'+w+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+a.download);
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download='MIP_semana_'+semN(w)+'_'+w+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+a.download);
+}
+
+/* ---------- informe MIP con el diseño del formato (informe.js) ---------- */
+function abrirInforme(tipo){
+  const w=X.weeks[V.wi];const win=window.open('','_blank');if(!win)return toast('Permita las ventanas emergentes para descargar el PDF');
+  const op={logo:logoURL(),fotoSrc:f=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(f.archivo)+'&sz=w800',fotoAttr:f=>'data-ar="'+esc(f.archivo)+'"',barra:'Cargando fotos…'};
+  win.document.write(tipo==='simple'?InformeMIP.htmlSimple(D,w,op):InformeMIP.htmlFiel(D,w,op));win.document.close();
+  const imgs=[...win.document.querySelectorAll('img[data-ar]')];let pend=imgs.length,hecho=false;
+  const listo=()=>{if(hecho)return;hecho=true;const e=win.document.getElementById('est');if(e)e.textContent='Listo. Toque «Guardar como PDF».'};
+  if(!pend)return listo();setTimeout(listo,20000);const fin=()=>{if(--pend<=0)setTimeout(listo,300)};
+  const resp=async im=>{if(im.dataset.fb)return;im.dataset.fb=1;try{const r=await api('foto',{archivo:im.dataset.ar});im.onload=im.onerror=fin;im.src='data:'+r.mime+';base64,'+r.data}catch(e){fin()}};
+  imgs.forEach(im=>{if(im.complete)return im.naturalWidth?fin():resp(im);im.onload=fin;im.onerror=()=>resp(im);setTimeout(()=>{if(!im.naturalWidth&&!im.dataset.fb)resp(im)},6000)});
 }
 
 /* ---------- resumen PDF (ventana de impresión) ---------- */
@@ -665,9 +830,9 @@ function pdfResumen(){
     ${fila('Trips por flor',t?`<b>${t.pg}</b> promedio (5 plantas, 3 flores por planta: 15 flores)`:'<span class="sin">No aplica en esta etapa</span>')}
     ${fila('Aplicaciones de la semana',apl)}${fila('Observaciones',m.obs?esc(m.obs):'<span class="sin">Sin observaciones</span>')}${fila('Monitoreo',esc(m.hi)+(m.hf?'–'+esc(m.hf):'')+(m.real?' · '+esc(m.real):'')+(m.sup?' · supervisor '+esc(m.sup):''))}</table>
     ${fotos.length?`<div class="g">${fotos.map(f=>`<figure><img data-ar="${esc(f.archivo)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(f.archivo)}&sz=w500" alt=""><figcaption><b>Pante ${esc(p)}</b> · ${fF(f.fecha)}${f.desc?'<br>'+esc(f.desc):''}</figcaption></figure>`).join('')}</div>`:''}</section>`};
-  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${isoSem(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Resumen MIP semana ${semN(w)}</title><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet"><style>${css}</style></head><body>
   <div class="bar"><span id="est">Cargando fotos…</span><button onclick="print()">Guardar como PDF</button></div><div class="sp"></div>
-  <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${isoSem(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p>${climaSemTxt(w)?`<p><b>Clima de la semana:</b> ${climaSemTxt(w)}</p>`:''}</div>
+  <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td><div class="cab">${EMPRESA_PDF()}<h1>Resumen: monitoreo de plagas, semana ${semN(w)}</h1><p>Del ${fF(w)} al ${fF(masDias(w,6))} · ${conM.length} de ${ds.length} pantes monitoreados · generado el ${new Date().toLocaleDateString('es-GT')} por ${esc(T.nombre||T.usuario)}</p>${climaSemTxt(w)?`<p><b>Clima de la semana:</b> ${climaSemTxt(w)}</p>`:''}</div>
   ${ds.sort((a,b)=>(!!b.m)-(!!a.m)).map(bloque).join('')}</td></tr></tbody></table></body></html>`);
   win.document.close();
   const imgs=[...win.document.querySelectorAll('figure img')];let pend=imgs.length;
@@ -690,11 +855,12 @@ function render(){
   if(!D){$('#app').innerHTML=header()+'<main class="wrap"><p>Cargando datos del servidor…</p></main>';return}
   if(!X.weeks.length){$('#app').innerHTML=header()+`<main class="wrap"><h1>Aún no hay monitoreos</h1><p class="sub">${T.rol==='admin'?'Los datos aparecen aquí cuando un monitor finaliza un pante en la app y se envía al servidor.':'Todavía no hay datos para mostrar.'}</p></main>`;return}
   if(V.wi==null||V.wi>=X.weeks.length)V.wi=X.weeks.length-1;
-  const p=panteHash();const sy=render.last===(p||'')?scrollY:0;render.last=p||'';
-  $('#app').innerHTML=p?vPante(p):vFinca();
+  const p=panteHash();const sy=render.last===(p||location.hash)?scrollY:0;render.last=p||location.hash;
+  const sec=secHash();$('#app').innerHTML=p?vPante(p):sec==='pantes'?vPantes():sec==='informes'?vInformes():sec==='clima'?vClimaS():vInicio();
   document.querySelectorAll('img[data-ar]').forEach(im=>im.addEventListener('error',async()=>{if(im.dataset.fb)return;im.dataset.fb=1;try{const r=await api('foto',{archivo:im.dataset.ar});im.src='data:'+r.mime+';base64,'+r.data}catch(e){im.alt='No se pudo cargar la foto'}},{once:true}));
-  if(p){dibPante(p);drawChart(p);miniaturas(p)}else dibFinca();
+  if(p){dibPante(p);if((V.tab||'res')==='evo')drawChart(p);miniaturas(p)}else if($('#map'))dibFinca();
   scrollTo(0,sy);
+  const pl=document.querySelector('.side .pl[aria-current]');if(pl)pl.scrollIntoView({block:'nearest'});
   const sl=$('#sl'),on=$('#sl .on');if(sl&&on)sl.scrollLeft=on.offsetLeft-sl.offsetLeft-sl.clientWidth/2+on.clientWidth/2;
 }
 async function cargar(silencio){
@@ -703,6 +869,7 @@ async function cargar(silencio){
 }
 document.addEventListener('click',async e=>{
   const fo=e.target.closest('[data-foto]');if(fo){verFoto(fo.dataset.foto);return}
+  const tb=e.target.closest('[data-tab]');if(tb){V.tab=tb.dataset.tab;render();return}
   const kb=e.target.closest('[data-k]');if(kb){V.pk=kb.dataset.k;render();return}
   const pr=e.target.closest('tr[data-p],button[data-p]');if(pr){abrir(pr.dataset.p);return}
   const sw=e.target.closest('[data-wi]');if(sw&&!sw.disabled){const i=+sw.dataset.wi;if(i>=0&&i<X.weeks.length){V.wi=i;V.edit=null;render()}return}
@@ -713,6 +880,8 @@ document.addEventListener('click',async e=>{
   else if(a==='recargar'){b.disabled=true;await cargar();toast('Datos actualizados')}
   else if(a==='mip'){if(T.rol==='admin')excelMIP()}
   else if(a==='pdf'){pdfResumen()}
+  else if(a==='inf-pdf'){abrirInforme(b.dataset.tipo)}
+  else if(a==='inf-xls'){toast('Excel: se agrega cuando se apruebe el diseño')}
   else if(a==='editar'){const f=(X.pantes[p]||{}).focos;V.edit={p,pts:Array.isArray(f)?f.map(x=>[...x]):[]};render()}
   else if(a==='foc-cancelar'){V.edit=null;render()}
   else if(a==='foc-deshacer'){V.edit.pts.pop();dibPante(p)}
@@ -725,6 +894,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='fLogin')return;e.
   try{const r=await api('login',{u:$('#lgU').value.trim(),p:$('#lgP').value});Object.assign(T,{token:r.token,usuario:r.usuario,nombre:r.nombre,rol:r.rol});saveT();render();await cargar()}
   catch(err){$('#lgE').textContent=err.message;btn.disabled=false;btn.textContent='Ingresar'}});
 addEventListener('hashchange',()=>{V.edit=null;render()});
+document.addEventListener('change',e=>{if(e.target.id==='selW'){V.wi=+e.target.value;V.edit=null;render()}else if(e.target.id==='selP'){abrir(e.target.value)}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const p=panteHash();if(p&&D)drawChart(p)},150)});
 setInterval(()=>{if(T.token&&D&&!V.edit&&document.visibilityState==='visible')cargar(true)},300000);
 render();if(T.token&&srv())cargar();

@@ -80,6 +80,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 [data-instalar][hidden]{display:none!important}
 .btn:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
+.sgn{display:flex;gap:6px}.sgn .i{flex:1}.sgn .btn{flex:none;min-width:52px;font-size:20px;padding:0 10px}
 .row>*{flex:1 1 140px}
 label.f{display:block;font-weight:600;font-size:14px;color:var(--mut);margin:14px 0 4px}
 input.i,select.i,textarea.i{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
@@ -312,6 +313,8 @@ const conectado=()=>!!(srvUrl()&&S.srv.token);
 const catPantes=()=>S.cat&&Array.isArray(S.cat.pantes)&&S.cat.pantes.length?S.cat.pantes:null;
 const pantesLista=()=>{const c=catPantes();return c?c.filter(p=>p.activo!==false).map(p=>p.pante):(S.cfg.pantes||[])};
 const infoPante=p=>(catPantes()||[]).find(x=>x.pante===p)||null;
+/* semana del pante: número entero, puede ser negativo (semanas antes de la referencia, p. ej. −10) */
+const semV=v=>{const x=/^\s*([-−–]?)\s*(\d+)/.exec(String(v??''));return x?(x[1]&&+x[2]?'-':'')+String(+x[2]):''};
 function semPante(p,fecha){const x=infoPante(p);if(!x||x.semana==null||x.semana==='')return '';if(!x.desde||!fecha)return x.semana;return x.semana+Math.round((lunes(fecha)-lunes(x.desde))/6048e5)}
 const tpC=t=>'tp-'+safe(t).slice(0,3).toLowerCase();
 
@@ -384,7 +387,7 @@ function vNuevo(){
   <div class="row"><div><label class="f" for="nFecha">Fecha</label><input class="i" type="date" id="nFecha" value="${f0}" required></div>
   <div><label class="f" for="nPante">Pante</label><select class="i" id="nPante" required><option value="">Elija el pante…</option>${pantes.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select></div></div>
   ${pantes.length?'':'<p class="note">No hay pantes en la lista. Agréguelos en Configuración o ingrese al servidor.</p>'}
-  <div class="row"><div><label class="f" for="nSem">Semana del pante</label><input class="i" id="nSem" inputmode="numeric" pattern="[0-9]*" placeholder="—"></div>
+  <div class="row"><div><label class="f" for="nSem">Semana del pante</label><div class="sgn"><input class="i" id="nSem" inputmode="numeric" placeholder="—" aria-describedby="nSemN"><button type="button" class="btn" data-act="signo" data-for="nSem" aria-label="Cambiar a semana negativa o positiva" title="Cambiar el signo: semanas antes de la referencia (−10, −7…)">±</button></div></div>
   <div><label class="f" for="nEtapa">Etapa actual</label><select class="i" id="nEtapa">${c.etapas.map((e,i)=>`<option value="${i}" ${i===(S.lastEt??0)?'selected':''}>${esc(e.n)}${e.fruta?'':' (sin fruta ni trips)'}</option>`).join('')}</select></div></div>
   <p class="note" id="nSemN">${catPantes()?'La semana del pante sale de la hoja Pantes del servidor.':'Escriba la semana del pante si la conoce.'}</p>
   <label class="f">Plantas a monitorear</label>
@@ -466,7 +469,7 @@ function vResumen(m){
   <div class="bars">${rows.map(p=>{const v=c.tot[p.id]||0;return `<div class="r${v?'':' z'}"><span>${esc(p.n)}</span><span class="n">${v}</span><span class="n">${pct(v,m.n)}%</span>${v?`<div class="bar"><i style="width:${v/mx*100}%"></i></div>`:''}</div>`}).join('')}</div>
   <h2>Datos del monitoreo</h2>
   <div class="row"><div><label class="f" for="mHi">Hora inicio</label><input class="i" type="time" id="mHi" data-mf="hi" value="${esc(m.hi)}"></div><div><label class="f" for="mHf">Hora fin</label><input class="i" type="time" id="mHf" data-mf="hf" value="${esc(m.hf)}"></div></div>
-  <div class="row"><div><label class="f" for="mSp">Semana del pante</label><input class="i" id="mSp" inputmode="numeric" data-mf="semP" value="${esc(m.semP)}"></div><div><label class="f" for="mCl">Clima</label><input class="i" id="mCl" data-mf="clima" value="${esc(m.clima)}"></div></div>
+  <div class="row"><div><label class="f" for="mSp">Semana del pante</label><div class="sgn"><input class="i" id="mSp" inputmode="numeric" data-mf="semP" value="${esc(m.semP)}"><button type="button" class="btn" data-act="signo" data-for="mSp" aria-label="Cambiar a semana negativa o positiva" title="Cambiar el signo: semanas antes de la referencia (−10, −7…)">±</button></div></div><div><label class="f" for="mCl">Clima</label><input class="i" id="mCl" data-mf="clima" value="${esc(m.clima)}"></div></div>
   <div class="row"><div><label class="f" for="mRe">Realizado por</label><input class="i" id="mRe" data-mf="realizado" value="${esc(m.realizado)}"></div><div><label class="f" for="mSu">Supervisor</label><input class="i" id="mSu" data-mf="supervisor" value="${esc(m.supervisor)}"></div></div>
   <label class="f" for="mOb">Observaciones</label><textarea class="i" id="mOb" data-mf="obs">${esc(m.obs)}</textarea>
   ${vCambioN(m)}
@@ -587,6 +590,7 @@ let fotoCtx=null;
 function arm(b,fn){if(b.dataset.armed){fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent='Toque otra vez para confirmar';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500)}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const m=cur();
+  if(a==='signo'){const i=$('#'+b.dataset.for);if(!i)return;const v=semV(i.value);i.value=v===''?'-':v.startsWith('-')?v.slice(1):(+v?'-'+v:v);i.dispatchEvent(new Event('input',{bubbles:true}));i.focus();return}
   if(a==='foto'){fotoCtx={desc:b.dataset.pl==='form'?$('#fpD').value.trim():''};return}
   if(a==='go-inicio'){S.view='inicio';S.aplEd=null}
   else if(a==='go-nuevo'){S.view='nuevo'}
@@ -657,7 +661,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='camN'&&S.camN){S.camN.n=parseInt(e.target.value,10)||0;clearTimeout(S._camT);S._camT=setTimeout(()=>{render();const i=$('#camN');if(i){i.focus();i.setSelectionRange?.(9,9)}},700);return}
   if(e.target.name==='camM'&&S.camN){S.camN.modo=e.target.value;render();return}
   const t=e.target;const m=cur();
-  if(t.dataset.mf&&m){m[t.dataset.mf]=t.dataset.mf==='semP'?t.value.replace(/\D/g,''):t.value;touch(m);save()}
+  if(t.dataset.mf&&m){m[t.dataset.mf]=t.dataset.mf==='semP'?semV(t.value):t.value;touch(m);save()}
   else if(t.dataset.fd&&m){const f=m.fotos.find(x=>x.id===t.dataset.fd);if(f){f.desc=t.value;if(f.up)f.dd=true;touch(m);save()}}
   else if(t.dataset.cf){S.cfg[t.dataset.cf]=t.value;save()}
   else if(t.id==='cPa'){S.cfg.pantes=t.value.split(';').map(x=>x.trim()).filter(Boolean);save()}
@@ -668,7 +672,7 @@ document.addEventListener('submit',async e=>{
   if(id==='fNuevo'){e.preventDefault();
     const pante=$('#nPante').value;if(!pante)return toast('Elija el pante');
     const et=S.cfg.etapas[+$('#nEtapa').value]||{n:''};S.lastEt=+$('#nEtapa').value;
-    const m={id:uid(),fecha:$('#nFecha').value||hoy(),pante,semP:$('#nSem').value.replace(/\D/g,''),etapa:et.n,n:+document.querySelector('[name=nN]:checked').value,clima:$('#nClima').value,realizado:$('#nReal').value.trim(),supervisor:$('#nSup').value.trim(),hi:ahora(),hf:'',plantas:{},rev:[],trips:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fotos:[],obs:'',cerrado:false};
+    const m={id:uid(),fecha:$('#nFecha').value||hoy(),pante,semP:semV($('#nSem').value),etapa:et.n,n:+document.querySelector('[name=nN]:checked').value,clima:$('#nClima').value,realizado:$('#nReal').value.trim(),supervisor:$('#nSup').value.trim(),hi:ahora(),hf:'',plantas:{},rev:[],trips:[[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],fotos:[],obs:'',cerrado:false};
     if(m.realizado)S.cfg.realizado=m.realizado;if(m.supervisor)S.cfg.supervisor=m.supervisor;
     S.mons.push(m);S.cur=m.id;S.view='mon';S.tab='plantas';S.pl=1;save();render();return}
   if(id==='fApl'){e.preventDefault();
