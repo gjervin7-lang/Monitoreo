@@ -442,7 +442,7 @@
       <tr><th style="text-align:left">Plaga o enfermedad</th>${cols.map(({ p, m }) => `<th class="pn">${esc(p || '')}<small>${m ? esc(m.etapa) + ' · ' + f4(m.fecha) : p ? 'sin monitoreo' : ''}</small></th>`).join('')}</tr>
       <tr class="g"><td colspan="${cols.length + 1}">Enfermedades</td></tr>${COD.slice(0, 14).map((_, i) => fila(i)).join('')}
       <tr class="g"><td colspan="${cols.length + 1}">Plagas</td></tr>${COD.slice(14).map((_, i) => fila(i + 14)).join('')}
-      <tr class="g"><td colspan="${cols.length + 1}">Trips en flor <small style="font-weight:400;color:#5d7a56">(5 plantas, 3 flores por planta)</small></td></tr>
+      <tr><th style="text-align:left">Trips en flor<small style="display:block;font-weight:400">5 plantas, 3 flores por planta</small></th>${cols.map(({ p }) => `<th class="pn">${esc(p || '')}</th>`).join('')}</tr>
       <tr class="tq"><td class="n">Punto</td>${cols.map(() => `<td><div class="t5 h">${[1, 2, 3, 4, 5].map(i => `<span>P${i}</span>`).join('')}</div></td>`).join('')}</tr>
       ${['Arriba', 'Medio', 'Abajo'].map((e, j) => `<tr class="tq"><td class="n">${e}</td>${td.map(t => `<td><div class="t5">${[0, 1, 2, 3, 4].map(i => `<span>${t && t.t[i] ? t.t[i][j] : ''}</span>`).join('')}</div></td>`).join('')}</tr>`).join('')}
       <tr class="tq av"><td class="n"><b>Promedio planta</b></td>${td.map(t => `<td><div class="t5">${[0, 1, 2, 3, 4].map(i => `<span>${t && t.pp[i] != null ? n2(t.pp[i]) : ''}</span>`).join('')}</div></td>`).join('')}</tr>
