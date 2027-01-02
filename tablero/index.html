@@ -325,27 +325,34 @@ body.f7 .side{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .lg-art.foto{background:#2f1030 url(img/abeja.jpg) 45% 35%/cover no-repeat}.lg-art.foto svg{display:none}
 .lg-art.foto::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#2f103000 35%,#2f1030cc 72%,#2f1030f2 100%),linear-gradient(90deg,#4b1d4740,#4b1d4700 60%)}
 /* ---------- viento ---------- */
-.vto{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:860px){.vto{grid-template-columns:minmax(0,1fr)}}
-.vmap{position:relative}.vmap #map{height:clamp(340px,52vh,520px)}
-.flujo{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:450;border-radius:16px}
-.flujo .cp{position:absolute;left:50%;top:50%;width:160%;height:160%;translate:-50% -50%;transition:rotate .8s cubic-bezier(.2,.8,.2,1)}
-.flujo i{position:absolute;width:2px;border-radius:2px;background:linear-gradient(180deg,#ffffffcc,#ffffff00);animation:sopla linear infinite;opacity:0}
-@keyframes sopla{0%{transform:translateY(0);opacity:0}15%{opacity:.75}85%{opacity:.6}100%{transform:translateY(-38vh);opacity:0}}
-.vfl{display:grid;place-items:center;width:44px;height:44px}.vfl svg{width:44px;height:44px;transition:rotate .8s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 4px #0008)}
-.vlb{background:none;border:0;box-shadow:none;color:#fff;font:700 12px Barlow,sans-serif;padding:0}.vlb span{background:#1d171cb0;border-radius:6px;padding:0 5px}.vlb::before{display:none}
-.vrosa,.vrosa[data-tip]{position:absolute;right:12px;top:12px;z-index:460;width:74px;height:74px;border-radius:50%;background:#1d171cb3;backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center;font:700 11px Barlow,sans-serif}
-.vrosa span{position:absolute}.vrosa .n{top:4px}.vrosa .s{bottom:4px}.vrosa .e{right:7px}.vrosa .o{left:7px}.vrosa svg{width:40px;height:40px;transition:rotate .8s cubic-bezier(.2,.8,.2,1)}
-.vcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
-.vcard .big{display:flex;align-items:baseline;gap:8px;margin:2px 0}.vcard .big b{font:700 52px/1 "Barlow Semi Condensed",sans-serif}.vcard .big span{font-size:18px;color:var(--mut)}
-.vcard .dir{font-size:18px;font-weight:600;margin:0 0 10px}.vcard .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:10px 0}.vcard .kv span{color:var(--mut)}
+.vto{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:900px){.vto{grid-template-columns:minmax(0,1fr)}}
+.vmap #map{height:clamp(360px,56vh,560px)}.vcv{position:absolute;inset:0;z-index:450;pointer-events:none}
+.vmap .mapbox::after{content:"";position:absolute;inset:0;z-index:440;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,#0b120b66)}
+.vb{display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none}.vb svg{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 3px 6px #000a)}
+.vb .bg{fill:#101a10d9}.vb .rg{fill:none;stroke-width:3;transition:stroke .6s}.vb .pt{transition:rotate .9s cubic-bezier(.3,.9,.3,1.1),fill .6s}.vb text{fill:#fff;font:700 14px "Barlow Semi Condensed",sans-serif;text-anchor:middle}
+.vb span{background:#1d171cc0;color:#fff;border-radius:6px;padding:0 6px;font:700 11.5px Barlow,sans-serif;white-space:nowrap}
+.vhud{position:absolute;left:12px;top:12px;z-index:460;color:#fff;pointer-events:none;text-shadow:0 1px 4px #000c}.vhud b{display:block;font:700 18px "Barlow Semi Condensed",sans-serif}.vhud small{font-size:13px;opacity:.9}
+.vley{position:absolute;right:12px;bottom:12px;z-index:460;background:#101a10c0;backdrop-filter:blur(6px);border-radius:10px;padding:6px 10px;color:#fff;font-size:11.5px;pointer-events:none}
+.vley .gr{height:6px;width:150px;border-radius:3px;background:linear-gradient(90deg,#9ec5ff,#7fe0a8 20%,#ffd166 45%,#ff7a59 70%,#ff3d6e);margin:3px 0 2px}.vley .et{display:flex;justify-content:space-between}
+.vctl{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.vplay{width:44px;height:44px;border-radius:50%;border:0;background:var(--mora2);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 6px 16px #4b1d4740;transition:transform .2s}
+.vplay:hover{transform:scale(1.06)}.vplay svg{width:18px;height:18px;fill:#fff}.vctl .tt{font-weight:600}.vctl .tt small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.vgraf{position:relative;border:1px solid var(--line);border-radius:14px;padding:8px 8px 2px;background:var(--bg);cursor:crosshair}.vgraf svg{display:block;width:100%;height:150px}
+.vgraf .cur{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.vgraf text{font:11px Barlow,sans-serif;fill:#6b6169}
+.vcard{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card)}
+.vga{display:block;width:100%;max-width:300px;margin:0 auto}.vga .nd{transition:rotate .9s cubic-bezier(.3,.9,.3,1.15);transform-origin:150px 150px}
+.vga text{font:700 46px "Barlow Semi Condensed",sans-serif;text-anchor:middle;fill:var(--ink)}.vga .u{font:500 15px Barlow,sans-serif;fill:var(--mut)}.vga .tk{font:11px Barlow,sans-serif;fill:var(--mut)}
+.vcard .dir{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:17px;font-weight:600}.vcard .dir svg{width:46px;height:46px;flex:none}
+.vcard .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:10px 0}.vcard .kv span{color:var(--mut)}
 .apl{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;line-height:1.35}.apl b{display:block;font-size:16px}
 .apl.a0{background:#e4f5ea;color:#17603a}.apl.a1{background:#fff1d9;color:#8a5200}.apl.a2{background:#fde4e4;color:#a3262b}.apl.a3{background:#e9eef6;color:#2f4a72}
-.vlin{margin:16px 0 4px}.vlin input{width:100%;accent-color:var(--mora2)}.vlin .et{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
-.vbar{display:flex;gap:2px;align-items:flex-end;height:46px;margin-top:6px}.vbar i{flex:1;border-radius:3px 3px 0 0;min-height:3px;cursor:pointer;transition:opacity .2s}.vbar i.on{outline:2px solid var(--mora2);outline-offset:1px}
-.vdias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:16px}@media(max-width:700px){.vdias{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.vdias button{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 6px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.vbaja{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:18px;margin-top:22px;align-items:start}@media(max-width:900px){.vbaja{grid-template-columns:minmax(0,1fr)}}
+.vrose{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--bg)}.vrose svg{display:block;width:100%;max-width:320px;margin:0 auto}.vrose .vrl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12.5px;color:var(--mut)}.vrose .vrl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.vrose path{transition:opacity .2s}.vrose path:hover{opacity:.75}
+.vdias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}@media(max-width:700px){.vdias{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.vdias button{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 6px 12px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.vdias button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--c)}
 .vdias button[aria-pressed=true]{border-color:var(--mora2);box-shadow:0 0 0 2px color-mix(in srgb,var(--mora2) 25%,transparent)}
-.vdias small{display:block;color:var(--mut);font-size:12px}.vdias b{display:block;font-size:17px}.vdias svg{width:30px;height:30px;margin:4px auto;display:block}.vdias .g{font-size:12px;color:var(--mut)}
+.vdias small{display:block;color:var(--mut);font-size:12px}.vdias b{display:block;font-size:17px}.vdias svg{width:34px;height:34px;margin:4px auto;display:block}.vdias .g{font-size:12px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.top .in{padding:6px 8px;gap:4px}.top .brand img{height:24px}.wsel{gap:0}.wsel select{max-width:40vw;padding:0 6px}.ib{width:36px}.top [data-instalar]{display:none}}
 /* descripciones al pasar el cursor */
@@ -676,48 +683,103 @@ const AC=['#2e9e5b','#e08f10','#d93b3b','#5b7bb0'];
 const flecha=(d,c,s)=>`<svg viewBox="0 0 40 40" style="rotate:${(d+180)%360}deg"${s?` width="${s}" height="${s}"`:''}><path d="M20 4l9 14h-6v18h-6V18h-6z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const hTxt=t=>{const h=+t.slice(11,13);return (h%12||12)+(h<12?' a. m.':' p. m.')};
 const dTxt=t=>{const c=CLI();const f=t.slice(0,10);return f===c.hoy?'hoy':f===masDias(c.hoy,1)?'mañana':DSEM[dParse(f).getUTCDay()].toLowerCase()+' '+fF(f).slice(0,5)};
+const VZ=[[0,'#5b7bb0'],[3,'#2e9e5b'],[10,'#e08f10'],[15,'#d93b3b']];
+const vColP=v=>{const S=[[0,[158,197,255]],[5,[127,224,168]],[11,[255,209,102]],[18,[255,122,89]],[28,[255,61,110]]];let a=S[0],b=S[S.length-1];for(let k=0;k<S.length-1;k++)if(v>=S[k][0]&&v<=S[k+1][0]){a=S[k];b=S[k+1];break}
+  const t=b[0]===a[0]?0:Math.min(1,Math.max(0,(v-a[0])/(b[0]-a[0])));return a[1].map((x,k)=>Math.round(x+(b[1][k]-x)*t))};
+const IPLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',IPAUSA='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function graficaV(H){
+  const n=H.length,W=1000,Hh=150,top=10,bot=22;const vmax=Math.max(25,...H.map(x=>x[3]||x[1]))*1.08;const X=k=>k/(n-1)*W,Y=v=>top+(1-v/vmax)*(Hh-top-bot);
+  const p=(D.clima.p||{});const z=[[0,p.VIENTO_MIN??3,'#5b7bb0'],[p.VIENTO_MIN??3,p.VIENTO_BUENO??10,'#2e9e5b'],[p.VIENTO_BUENO??10,p.VIENTO_MAX??15,'#e08f10'],[p.VIENTO_MAX??15,vmax,'#d93b3b']];
+  const lin=k=>H.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[k]??x[1]).toFixed(1)}`).join('');
+  const dias=H.map((x,i)=>[x,i]).filter(([x,i])=>i&&x[0].slice(11,13)==='00');
+  return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" id="vsvg" aria-label="Velocidad del viento por hora"><defs><linearGradient id="vgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b1d47" stop-opacity=".45"/><stop offset="1" stop-color="#4b1d47" stop-opacity=".03"/></linearGradient></defs>
+    ${z.map(([a,b,c])=>`<rect x="0" width="${W}" y="${Y(Math.min(b,vmax))}" height="${Math.max(0,Y(a)-Y(Math.min(b,vmax)))}" fill="${c}" opacity="${c==='#d93b3b'?.05:.1}"/>`).join('')}
+    ${dias.map(([x,i])=>`<line x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${Hh-bot}" stroke="#0002" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join('')}
+    <path d="${lin(1)}L${W} ${Hh-bot}L0 ${Hh-bot}Z" fill="url(#vgA)"/><path d="${lin(3)}" fill="none" stroke="#9a8c98" stroke-width="1.4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+    <path d="${lin(1)}" fill="none" stroke="#4b1d47" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <g class="cur" id="vcur"><line x1="0" x2="0" y1="${top-4}" y2="${Hh-bot}" stroke="#4b1d47" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg>
+    <div style="position:relative;height:16px;font-size:11.5px;color:var(--mut)">${[[H[0],0],...dias].map(([x,i])=>`<span style="position:absolute;left:${(i/(n-1)*100).toFixed(2)}%;padding-left:4px">${i?DSEM[dParse(x[0].slice(0,10)).getUTCDay()]:'Ahora'}</span>`).join('')}</div>
+    <div class="et" style="display:flex;gap:14px;font-size:12px;color:var(--mut);padding:2px 4px 6px"><span><i style="display:inline-block;width:14px;height:3px;background:#4b1d47;vertical-align:middle;margin-right:4px"></i>viento</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9a8c98;vertical-align:middle;margin-right:4px"></i>ráfagas</span><span style="color:#2e9e5b">■ bueno</span><span style="color:#e08f10">■ con cuidado</span><span style="color:#d93b3b">■ no aplicar</span></div>`;
+}
+function rosaV(H){
+  const B=[[0,3,'#8fa9d1','menos de 3'],[3,10,'#2e9e5b','3 a 10'],[10,15,'#e08f10','10 a 15'],[15,999,'#d93b3b','15 o más']];const S=16,cnt=Array.from({length:S},()=>B.map(()=>0));
+  H.forEach(x=>{const k=Math.round(x[2]/22.5)%S;const b=B.findIndex(([a,c])=>x[1]>=a&&x[1]<c);cnt[k][b]++});
+  const tot=cnt.map(r=>r.reduce((a,b)=>a+b,0)),mx=Math.max(1,...tot),R=120,c=150;
+  const arco=(a0,a1,r0,r1)=>{const P=(a,r)=>[c+r*Math.sin(a),c-r*Math.cos(a)];const [x0,y0]=P(a0,r1),[x1,y1]=P(a1,r1),[x2,y2]=P(a1,r0),[x3,y3]=P(a0,r0);return `M${x0} ${y0}A${r1} ${r1} 0 0 1 ${x1} ${y1}L${x2} ${y2}${r0?`A${r0} ${r0} 0 0 0 ${x3} ${y3}`:''}Z`};
+  let g='';cnt.forEach((r,k)=>{let acc=0;const a0=(k*22.5-9)*Math.PI/180,a1=(k*22.5+9)*Math.PI/180;r.forEach((v,b)=>{if(!v)return;const r0=Math.sqrt(acc/mx)*R;acc+=v;const r1=Math.sqrt(acc/mx)*R;g+=`<path d="${arco(a0,a1,r0,r1)}" fill="${B[b][2]}"><title>Del ${RUMBO[Math.round(k/2)%8]}: ${v} h con ${B[b][3]} km/h</title></path>`})});
+  const top=tot.indexOf(mx);
+  return `<div class="vrose"><h3 style="margin:0 0 2px">¿De dónde viene el viento?</h3><p class="sub" style="margin:0 0 6px;font-size:14px">Horas de los próximos 7 días según la dirección de origen. Sobre todo del <b>${RUMBO[Math.round(top/2)%8]}</b>.</p>
+    <svg viewBox="0 0 300 300">${[.25,.5,.75,1].map(f=>`<circle cx="150" cy="150" r="${Math.sqrt(f)*R}" fill="none" stroke="#0000001a"/>`).join('')}<line x1="150" y1="22" x2="150" y2="278" stroke="#0000001a"/><line x1="22" y1="150" x2="278" y2="150" stroke="#0000001a"/>
+    ${g}<text x="150" y="14" text-anchor="middle" font-size="13" font-weight="700">N</text><text x="150" y="296" text-anchor="middle" font-size="13" font-weight="700">S</text><text x="290" y="154" text-anchor="middle" font-size="13" font-weight="700">E</text><text x="10" y="154" text-anchor="middle" font-size="13" font-weight="700">O</text></svg>
+    <div class="vrl">${B.map(b=>`<span><i style="background:${b[2]}"></i>${b[3]} km/h</span>`).join('')}</div></div>`;
+}
 function vViento(){
   const vt=VTO();if(!vt)return CLI()?'<h2>Viento</h2><p class="empty">El pronóstico de viento aparecerá en la próxima actualización del clima.</p>':'';
-  const H=vt.horas,i=Math.min(V.vh||0,H.length-1);const vmax=Math.max(20,...H.map(x=>x[3]||x[1]));
-  return `<h2>Viento</h2><p class="sub" style="margin-top:-6px">Las flechas muestran hacia dónde sopla el viento sobre cada pante. Mueva la barra o toque un día para ver otras horas.</p>
-  <div class="vto"><div class="vmap"><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con la dirección del viento"></div><div class="flujo"><div class="cp" id="vcp"></div></div>
-    <div class="vrosa" data-tip="El viento viene del punto cardinal indicado y sopla hacia donde apunta la flecha" ><span class="n">N</span><span class="s">S</span><span class="e">E</span><span class="o">O</span><span id="vrs"></span></div>
-    <div class="lbl">Finca El Porvenir<small id="vlbl"></small></div></div>
-    <div class="vlin"><input type="range" id="vH" min="0" max="${H.length-1}" value="${i}" aria-label="Hora del pronóstico"><div class="et"><span>Ahora</span><span>en 3 días</span><span>en 7 días</span></div>
-    <div class="vbar" id="vbar">${H.map((x,j)=>`<i data-vh="${j}" style="height:${Math.max(6,x[1]/vmax*100)}%;background:${AC[aplicar(x[1]).n]}" title="${hTxt(x[0])} ${dTxt(x[0])}: ${x[1]} km/h"></i>`).join('')}</div></div></div>
+  const H=vt.horas;V.vh=Math.min(V.vh||0,H.length-1);
+  return `<h2>Viento</h2><p class="sub" style="margin-top:-6px">Las partículas muestran cómo corre el viento sobre la finca; cada pante indica hacia dónde sopla y a qué velocidad.</p>
+  <div class="vto"><div class="vmap"><div class="mapbox"><div id="map" role="img" aria-label="Mapa de la finca con el viento"></div><canvas class="vcv" id="vcv"></canvas>
+    <div class="vhud"><b>Finca El Porvenir</b><small id="vlbl"></small></div><div class="vley">Velocidad del viento<div class="gr"></div><div class="et"><span>0</span><span>10</span><span>20</span><span>30 km/h</span></div></div></div>
+    <div class="vctl"><button class="vplay" id="vPlay" data-tip="Reproducir las próximas horas" aria-label="Reproducir">${IPLAY}</button><span class="tt" id="vtt"></span></div>
+    <div class="vgraf" id="vgraf">${graficaV(H)}</div></div>
   <div class="vcard" id="vcard"></div></div>
-  <h3 style="margin:22px 0 0">Próximos 7 días</h3>
-  <div class="vdias">${(vt.dias||[]).map(d=>`<button data-vd="${d.f}" data-tip="Máximo del día: ${d.v} km/h, ráfagas hasta ${d.g} km/h, viento dominante del ${rumbo(d.d)}"><small>${d.f===CLI().hoy?'Hoy':DSEM[dParse(d.f).getUTCDay()]} ${fF(d.f).slice(0,5)}</small>${flecha(d.d,AC[aplicar(d.v).n])}<b>${Math.round(d.v)} km/h</b><span class="g">ráfagas ${Math.round(d.g)}</span><small>del ${rumboC(d.d)}</small></button>`).join('')}</div>
-  <p class="cl-pie">Viento a 10 m de altura, pronóstico de Open-Meteo para la zona de la finca. Guía para aplicar: ${(D.clima.p||{}).VIENTO_MIN??3} a ${(D.clima.p||{}).VIENTO_BUENO??10} km/h bueno; desde ${(D.clima.p||{}).VIENTO_MAX??15} km/h no aplicar.</p>`;
+  <div class="vbaja">${rosaV(H)}<div><h3 style="margin:0 0 10px">Próximos 7 días</h3><div class="vdias">${(vt.dias||[]).map(d=>`<button data-vd="${d.f}" style="--c:${AC[aplicar(d.v).n]}" data-tip="Máximo ${d.v} km/h, ráfagas hasta ${d.g} km/h, viene del ${rumbo(d.d)}"><small>${d.f===CLI().hoy?'Hoy':DSEM[dParse(d.f).getUTCDay()]} ${fF(d.f).slice(0,5)}</small>${flecha(d.d,AC[aplicar(d.v).n])}<b>${Math.round(d.v)} km/h</b><span class="g">ráfagas ${Math.round(d.g)}</span><small>del ${rumboC(d.d)}</small></button>`).join('')}</div>
+    <p class="cl-pie" style="margin-top:12px">Viento a 10 m de altura, pronóstico de Open-Meteo para la zona. Guía para aplicar: ${(D.clima.p||{}).VIENTO_MIN??3} a ${(D.clima.p||{}).VIENTO_BUENO??10} km/h bueno; ${(D.clima.p||{}).VIENTO_BUENO??10} a ${(D.clima.p||{}).VIENTO_MAX??15} km/h con cuidado; desde ${(D.clima.p||{}).VIENTO_MAX??15} km/h no aplicar.</p></div></div>`;
 }
-let VMK=[];
+let VMK=[],VANI=null,VPLAY=null;const VW={a:0,v:0,ta:0,tv:0};
 function dibViento(){
-  const map=mapaBase();if(!map)return;VMK=[];const all=[];
+  const map=mapaBase();if(!map)return;VMK=[];if(VANI){cancelAnimationFrame(VANI);VANI=null}const all=[];
   Object.keys(GEO).forEach(p=>{const rs=anillos(p);if(!rs.length)return;rs.forEach(r=>all.push(...r));
-    L.polygon(rs,{color:'#fff',weight:2,fillColor:'#2e6b37',fillOpacity:.28}).addTo(map);
-    const b=L.latLngBounds(rs.flat());const c=b.getCenter();
-    VMK.push(L.marker(c,{icon:L.divIcon({className:'vfl',html:'',iconSize:[44,44]}),interactive:false}).addTo(map));
-    L.marker(c,{icon:L.divIcon({className:'vlb',html:`<span style="position:relative;top:30px;white-space:nowrap">${esc(p)}</span>`,iconSize:[60,14],iconAnchor:[30,-2]}),interactive:false}).addTo(map)});
-  if(all.length){const bb=L.latLngBounds(all);const fit=()=>{map.invalidateSize();map.fitBounds(bb,{padding:[24,24]})};fit();setTimeout(fit,650)}
-  const cp=$('#vcp');if(cp&&!cp.children.length){let h='';for(let k=0;k<70;k++)h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;top:${(30+Math.random()*80).toFixed(1)}%;height:${(18+Math.random()*34)|0}px;animation-delay:-${(Math.random()*4).toFixed(2)}s"></i>`;cp.innerHTML=h}
-  pintaViento(V.vh||0);
+    L.polygon(rs,{color:'#ffffffcc',weight:1.6,fillColor:'#1f4d27',fillOpacity:.22}).addTo(map);
+    const c=L.latLngBounds(rs.flat()).getCenter();
+    const mk=L.marker(c,{icon:L.divIcon({className:'',html:`<div class="vb"><svg viewBox="0 0 48 48"><circle class="bg" cx="24" cy="24" r="16"/><circle class="rg" cx="24" cy="24" r="16"/><g class="pt" style="transform-origin:24px 24px"><path d="M24 -4l8 11h-16z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></g><text x="24" y="29">0</text></svg><span>${esc(p)}</span></div>`,iconSize:[60,64],iconAnchor:[30,24]}),interactive:false}).addTo(map);
+    VMK.push(mk)});
+  if(all.length){const bb=L.latLngBounds(all);const fit=()=>{map.invalidateSize();map.fitBounds(bb,{padding:[30,30]});particulas(true)};fit();setTimeout(fit,650)}
+  pintaViento(V.vh||0,true);particulas();
 }
-function pintaViento(i){
+function particulas(soloTam){
+  const cv=$('#vcv');if(!cv)return;const box=cv.parentNode;const dpr=Math.min(2,devicePixelRatio||1);const w=box.clientWidth,h=box.clientHeight;
+  if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  if(soloTam||VANI)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=cv.getContext('2d');let P=[];const N=()=>Math.round(cv.width*cv.height/(dpr*dpr)/700);
+  const nuevo=()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,e:0,l:60+Math.random()*90});
+  const paso=t=>{if(!cv.isConnected){VANI=null;return}
+    VW.a+=(((VW.ta-VW.a+540)%360)-180)*.04;VW.v+=(VW.tv-VW.v)*.05;
+    while(P.length<N())P.push(nuevo());if(P.length>N())P.length=N();
+    ctx.globalCompositeOperation='destination-out';ctx.fillStyle='rgba(0,0,0,.09)';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='lighter';
+    const base=(VW.a+180)*Math.PI/180,sp=(.25+VW.v*.085)*dpr,[r,g,b]=vColP(VW.v);ctx.lineWidth=1.3*dpr;ctx.lineCap='round';
+    ctx.strokeStyle=`rgba(${r},${g},${b},.55)`;ctx.beginPath();
+    for(const q of P){const a=base+Math.sin(q.x*.004/dpr+t*.0004)*.22+Math.cos(q.y*.005/dpr-t*.0003)*.18;const k=sp*(.75+.5*Math.sin(q.x*.01+t*.001+q.y*.007)**2);
+      const nx=q.x+Math.sin(a)*k,ny=q.y-Math.cos(a)*k;ctx.moveTo(q.x,q.y);ctx.lineTo(nx,ny);q.x=nx;q.y=ny;q.e++;
+      if(q.e>q.l||nx<0||ny<0||nx>cv.width||ny>cv.height)Object.assign(q,nuevo())}
+    ctx.stroke();VANI=requestAnimationFrame(paso)};
+  VANI=requestAnimationFrame(paso);
+}
+function gaugeV(v){const M=40,A=a=>(-90+Math.min(a,M)/M*180)*Math.PI/180,P=(a,r)=>[150+r*Math.sin(A(a)),150-r*Math.cos(A(a))];
+  const arc=(a,b,c)=>{const [x0,y0]=P(a,110),[x1,y1]=P(b,110);return `<path d="M${x0} ${y0}A110 110 0 0 1 ${x1} ${y1}" stroke="${c}" stroke-width="18" fill="none"/>`};
+  const p=(D.clima.p||{}),z=[0,p.VIENTO_MIN??3,p.VIENTO_BUENO??10,p.VIENTO_MAX??15,M];
+  return `<svg class="vga" viewBox="0 0 300 175">${arc(z[0],z[1],'#8fa9d1')}${arc(z[1],z[2],'#2e9e5b')}${arc(z[2],z[3],'#e08f10')}${arc(z[3],z[4],'#d93b3b')}
+    ${[0,10,20,30,40].map(t=>{const [x,y]=P(t,138);return `<text class="tk" x="${x}" y="${y+4}" text-anchor="middle">${t}</text>`}).join('')}
+    <g class="nd" id="vnd" style="rotate:${-90+Math.min(v,M)/M*180}deg"><circle cx="150" cy="40" r="13" fill="#fff" stroke="#1d171c" stroke-width="5"/></g>
+    <text x="150" y="140" id="vnum">${Math.round(v)}</text><text class="u" x="150" y="166">km/h</text></svg>`}
+function pintaViento(i,inicial){
   const vt=VTO();if(!vt)return;const H=vt.horas;i=Math.max(0,Math.min(H.length-1,i));V.vh=i;const [t,v,d,g]=H[i];const a=aplicar(v);const col=AC[a.n];
-  const sz=Math.round(26+Math.min(v,30)/30*18);
-  VMK.forEach(m=>{const el=m.getElement();if(el)el.innerHTML=flecha(d,col,sz)});
-  const cp=$('#vcp');if(cp){cp.style.rotate=((d+180)%360)+'deg';const du=Math.max(1.2,6-v/5);cp.querySelectorAll('i').forEach(x=>x.style.animationDuration=du+'s');cp.parentNode.style.opacity=v<1?0:Math.min(1,.35+v/25)}
-  const rs=$('#vrs');if(rs)rs.innerHTML=flecha(d,'#fff',40);
-  const lb=$('#vlbl');if(lb)lb.textContent=`Viento ${dTxt(t)} a las ${hTxt(t)} · ${v} km/h del ${rumbo(d)}`;
-  const r=$('#vH');if(r&&+r.value!==i)r.value=i;
-  document.querySelectorAll('#vbar i').forEach((x,j)=>x.classList.toggle('on',j===i));
+  VW.ta=d;VW.tv=v;if(inicial||!VW.v){VW.a=d;VW.v=v}
+  VMK.forEach(m=>{const el=m.getElement();if(!el)return;const pt=el.querySelector('.pt');pt.style.rotate=((d+180)%360)+'deg';pt.style.fill=col;el.querySelector('.rg').style.stroke=col;el.querySelector('text').textContent=Math.round(v)});
+  const lb=$('#vlbl');if(lb)lb.textContent=`${dTxt(t).charAt(0).toUpperCase()+dTxt(t).slice(1)}, ${hTxt(t)} · ${v} km/h del ${rumbo(d)}`;
+  const tt=$('#vtt');if(tt)tt.innerHTML=`${dTxt(t).charAt(0).toUpperCase()+dTxt(t).slice(1)} · ${hTxt(t)}<small>Toque la gráfica o un día para cambiar la hora</small>`;
+  const cu=$('#vcur');if(cu)cu.style.transform=`translateX(${(i/(H.length-1)*1000).toFixed(1)}px)`;
   document.querySelectorAll('.vdias button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vd===t.slice(0,10)));
-  const c=$('#vcard');if(c)c.innerHTML=`<small style="color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em">${i===0?'Ahora':dTxt(t).charAt(0).toUpperCase()+dTxt(t).slice(1)+' · '+hTxt(t)}</small>
-    <div class="big"><b>${Math.round(v)}</b><span>km/h</span></div><p class="dir">Viene del ${rumbo(d)} · sopla hacia el ${rumbo(d+180)}</p>
-    <div class="kv"><span>Ráfagas</span><b>${g!=null?Math.round(g)+' km/h':'—'}</b><span>Dirección</span><b>${d}° (${rumboC(d)})</b></div>
-    <div class="apl a${a.n}"><span style="width:12px;height:12px;border-radius:50%;background:${col};flex:none;margin-top:4px"></span><span><b>${a.t}</b>${a.d}</span></div>
-    ${(()=>{const bu=H.findIndex((x,j)=>j>=i&&aplicar(x[1]).n===0&&+x[0].slice(11,13)>=6&&+x[0].slice(11,13)<=17);return bu>=0&&bu!==i?`<p class="sub" style="font-size:14px;margin:10px 0 0">Próxima hora buena para aplicar: <b>${dTxt(H[bu][0])} a las ${hTxt(H[bu][0])}</b> (${H[bu][1]} km/h).</p>`:''})()}`;
+  const c=$('#vcard');if(!c)return;
+  if(!c.firstChild||inicial)c.innerHTML=`<small style="color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em" id="vcT"></small>${gaugeV(v)}<div class="dir" id="vcD"></div><div class="kv" id="vcK"></div><div id="vcA"></div>`;
+  else{$('#vnd').style.rotate=(-90+Math.min(v,40)/40*180)+'deg';$('#vnum').textContent=Math.round(v)}
+  $('#vcT').textContent=i===0?'Ahora':dTxt(t)+' · '+hTxt(t);
+  $('#vcD').innerHTML=`${flecha(d,col)}<span>Viene del ${rumbo(d)}<br><span style="font-weight:400;color:var(--mut)">sopla hacia el ${rumbo(d+180)}</span></span>`;
+  $('#vcK').innerHTML=`<span>Ráfagas</span><b>${g!=null?Math.round(g)+' km/h':'—'}</b><span>Dirección</span><b>${d}° (${rumboC(d)})</b>`;
+  const bu=H.findIndex((x,j)=>j>=i&&aplicar(x[1]).n===0&&+x[0].slice(11,13)>=6&&+x[0].slice(11,13)<=17);
+  $('#vcA').innerHTML=`<div class="apl a${a.n}"><span style="width:12px;height:12px;border-radius:50%;background:${col};flex:none;margin-top:4px"></span><span><b>${a.t}</b>${a.d}</span></div>${bu>=0&&bu!==i?`<p class="sub" style="font-size:14px;margin:10px 0 0">Próxima hora buena para aplicar: <b>${dTxt(H[bu][0])} a las ${hTxt(H[bu][0])}</b> (${H[bu][1]} km/h). <button class="lnk" data-vh="${bu}" style="padding:0;min-height:0">Ver en el mapa</button></p>`:''}`;
 }
+function playV(){const b=$('#vPlay');if(VPLAY){clearInterval(VPLAY);VPLAY=null;if(b)b.innerHTML=IPLAY;return}
+  if(b)b.innerHTML=IPAUSA;VPLAY=setInterval(()=>{const vt=VTO();if(!$('#vPlay')||!vt){clearInterval(VPLAY);VPLAY=null;return}pintaViento((V.vh+1)%vt.horas.length)},650)}
 
 function vFinca(){
   const w=X.weeks[V.wi];const ps=listaPantes();
@@ -1083,8 +1145,10 @@ document.addEventListener('input',e=>{if(e.target.id!=='busP')return;const q=e.t
   document.querySelectorAll('.side .pl').forEach(b=>b.classList.toggle('oc',!!q&&!b.dataset.p.toLowerCase().replace(/\s+/g,'').includes(q)));
   document.querySelectorAll('.side details').forEach(d=>{const v=d.querySelectorAll('.pl:not(.oc)').length;d.hidden=!v;if(q&&v)d.open=true})});
 setInterval(()=>{const h=$('#hace');if(h)h.textContent=hace(render.t)},60000);
-document.addEventListener('input',e=>{if(e.target.id==='vH')pintaViento(+e.target.value)});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-vh]');if(b){pintaViento(+b.dataset.vh);return}
+addEventListener('resize',()=>{if($('#vcv'))particulas(true)});
+document.addEventListener('click',e=>{if(e.target.closest('#vPlay')){playV();return}
+  const gr=e.target.closest('#vgraf');if(gr){const sv=$('#vsvg').getBoundingClientRect();const vt=VTO();const f=Math.min(1,Math.max(0,(e.clientX-sv.left)/sv.width));pintaViento(Math.round(f*(vt.horas.length-1)));return}
+  const b=e.target.closest('[data-vh]');if(b){pintaViento(+b.dataset.vh);return}
   const d=e.target.closest('[data-vd]');if(d){const vt=VTO();const j=vt.horas.findIndex(x=>x[0].slice(0,10)===d.dataset.vd&&+x[0].slice(11,13)>=9);const k=j>=0?j:vt.horas.findIndex(x=>x[0].slice(0,10)===d.dataset.vd);if(k>=0)pintaViento(k)}});
 document.addEventListener('change',e=>{if(e.target.id==='selW'){V.wi=+e.target.value;V.edit=null;render()}else if(e.target.id==='selP'){abrir(e.target.value)}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const p=panteHash();if(p&&D)drawChart(p)},150)});
