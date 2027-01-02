@@ -463,6 +463,11 @@ var AJUSTES_CLIMA = [
   ['VIENTO_MIN', 3, 'Viento para aplicar: por debajo de esta velocidad (km/h) la gota puede quedar flotando (aire quieto).'],
   ['VIENTO_BUENO', 10, 'Viento para aplicar: hasta esta velocidad (km/h) es bueno para aplicar.'],
   ['VIENTO_MAX', 15, 'Viento para aplicar: desde esta velocidad (km/h) no conviene aplicar (deriva).'],
+  ['APL_T_MAX', 30, 'Mejor momento para aplicar: temperatura máxima (°C); con más calor la gota se evapora.'],
+  ['APL_HR_MIN', 50, 'Mejor momento para aplicar: humedad mínima (%); con el aire muy seco la gota se evapora.'],
+  ['APL_SECO_HORAS', 4, 'Mejor momento para aplicar: horas sin lluvia que se necesitan después de aplicar.'],
+  ['APL_HORA_INI', 5, 'Mejor momento para aplicar: primera hora del día en que se aplica (0 a 23).'],
+  ['APL_HORA_FIN', 17, 'Mejor momento para aplicar: última hora del día en que se aplica (0 a 23).'],
   ['LAVADO_HORAS', 12, 'Aviso de lluvia: cuántas horas hacia adelante se revisan.'],
   ['CLAVE_API', '', 'Solo con plan comercial de Open-Meteo: la clave (apikey). Vacío = servicio gratuito.']
 ];
@@ -566,7 +571,10 @@ function viento_(h, ini, hoy) {
   for (var i = 0; i < h.time.length; i++) {
     var t = String(h.time[i]), v = h.wind_speed_10m[i], d = h.wind_direction_10m[i], g = h.wind_gusts_10m ? h.wind_gusts_10m[i] : null;
     if (v == null || d == null) continue;
-    if (t >= ini && horas.length < 168) horas.push([t, r1_(v), Math.round(d), g == null ? null : r1_(g)]);
+    if (t >= ini && horas.length < 168) horas.push([t, r1_(v), Math.round(d), g == null ? null : r1_(g),
+      h.temperature_2m && h.temperature_2m[i] != null ? r1_(h.temperature_2m[i]) : null,
+      h.relative_humidity_2m && h.relative_humidity_2m[i] != null ? Math.round(h.relative_humidity_2m[i]) : null,
+      h.precipitation ? r1_(Number(h.precipitation[i]) || 0) : null]);
     var f = t.slice(0, 10); if (f < hoy) continue;
     var x = dias[f]; if (!x) { x = dias[f] = { v: 0, g: 0, sx: 0, sy: 0 }; orden.push(f); }
     var hr = Number(t.slice(11, 13)), pe = hr >= 6 && hr <= 18 ? v : v / 3; // pesa más el día, cuando se aplica
