@@ -460,6 +460,9 @@ var AJUSTES_CLIMA = [
   ['TRIPS_DIAS_ALTO', 5, 'Trips: días favorables en los últimos 7 para riesgo alto.'],
   ['DIA_SECO_MM', 1, 'Un día es seco si llueve menos de esta cantidad (mm).'],
   ['LAVADO_MM', 5, 'Aviso de lluvia: mm esperados en las próximas horas que pueden lavar una aplicación.'],
+  ['VIENTO_MIN', 3, 'Viento para aplicar: por debajo de esta velocidad (km/h) la gota puede quedar flotando (aire quieto).'],
+  ['VIENTO_BUENO', 10, 'Viento para aplicar: hasta esta velocidad (km/h) es bueno para aplicar.'],
+  ['VIENTO_MAX', 15, 'Viento para aplicar: desde esta velocidad (km/h) no conviene aplicar (deriva).'],
   ['LAVADO_HORAS', 12, 'Aviso de lluvia: cuántas horas hacia adelante se revisan.'],
   ['CLAVE_API', '', 'Solo con plan comercial de Open-Meteo: la clave (apikey). Vacío = servicio gratuito.']
 ];
@@ -505,7 +508,7 @@ function actualizarClima(pasados) {
     var P = ajustesClima_();
     var tz = Session.getScriptTimeZone();
     var url = (P.CLAVE_API ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com') + '/v1/forecast?latitude=' + P.LATITUD + '&longitude=' + P.LONGITUD +
-      '&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability&past_days=' + pasados + '&forecast_days=7&timezone=' + encodeURIComponent(tz) +
+      '&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&past_days=' + pasados + '&forecast_days=7&timezone=' + encodeURIComponent(tz) +
       (P.CLAVE_API ? '&apikey=' + encodeURIComponent(P.CLAVE_API) : '');
     var resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
     var j;
@@ -545,6 +548,7 @@ function actualizarClima(pasados) {
       return Object.keys(nuevas).length;
     });
     pr.setProperty('CLIMA_PROX', JSON.stringify(prox));
+    try { pr.setProperty('CLIMA_VIENTO', JSON.stringify(viento_(h, ini, hoy))); } catch (e) {}
     pr.setProperty('CLIMA_ACT', String(Date.now()));
     pr.setProperty('CLIMA_ERR', '');
     return { dias: n };
@@ -552,6 +556,27 @@ function actualizarClima(pasados) {
     pr.setProperty('CLIMA_ERR', String(e && e.message || e).slice(0, 300));
     throw e;
   }
+}
+
+/* Viento: próximas 168 horas (7 días) y resumen por día (velocidad máxima, ráfaga máxima y dirección dominante).
+   La dirección es de dónde VIENE el viento, en grados (0 = norte, 90 = este). */
+function viento_(h, ini, hoy) {
+  if (!h.wind_speed_10m) return null;
+  var horas = [], dias = {}, orden = [];
+  for (var i = 0; i < h.time.length; i++) {
+    var t = String(h.time[i]), v = h.wind_speed_10m[i], d = h.wind_direction_10m[i], g = h.wind_gusts_10m ? h.wind_gusts_10m[i] : null;
+    if (v == null || d == null) continue;
+    if (t >= ini && horas.length < 168) horas.push([t, r1_(v), Math.round(d), g == null ? null : r1_(g)]);
+    var f = t.slice(0, 10); if (f < hoy) continue;
+    var x = dias[f]; if (!x) { x = dias[f] = { v: 0, g: 0, sx: 0, sy: 0 }; orden.push(f); }
+    var hr = Number(t.slice(11, 13)), pe = hr >= 6 && hr <= 18 ? v : v / 3; // pesa más el día, cuando se aplica
+    x.v = Math.max(x.v, v); if (g != null) x.g = Math.max(x.g, g);
+    x.sx += pe * Math.sin(d * Math.PI / 180); x.sy += pe * Math.cos(d * Math.PI / 180);
+  }
+  return {
+    horas: horas,
+    dias: orden.slice(0, 7).map(function (f) { var x = dias[f]; var d = Math.round((Math.atan2(x.sx, x.sy) * 180 / Math.PI + 360) % 360); return { f: f, v: r1_(x.v), g: r1_(x.g), d: d }; })
+  };
 }
 
 /** Clima para el tablero (desde una fecha). Nunca falla: si algo sale mal devuelve el motivo. */
@@ -586,10 +611,14 @@ function clima_(desde) {
   for (var i = 0; i < prox.length; i++) if (prox[i][1] >= 0.5) { primera = prox[i][0].slice(11, 16); break; }
   var p = {};
   AJUSTES_CLIMA.forEach(function (a) { if (a[0] !== 'CLAVE_API') p[a[0]] = P[a[0]]; });
+  var vto = null;
+  try { vto = JSON.parse(pr.getProperty('CLIMA_VIENTO') || 'null'); } catch (e) {}
+  if (vto) { vto.horas = (vto.horas || []).filter(function (x) { return x[0] >= ini; }); vto.dias = (vto.dias || []).filter(function (d) { return d.f >= hoy; }); }
   return {
     activo: true, act: act || null, error: pr.getProperty('CLIMA_ERR') || '', hoy: hoy,
     dias: dias.filter(function (d) { return d.f >= inicio; }),
     lluvia: { horas: prox.length, mm: mm, prob: prob < 0 ? null : prob, desde: primera, aviso: mm >= P.LAVADO_MM },
+    viento: vto,
     p: p
   };
 }
