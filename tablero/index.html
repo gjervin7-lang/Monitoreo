@@ -341,7 +341,16 @@ body.f7 .side{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org
 .vley .gr{height:6px;width:150px;border-radius:3px;background:linear-gradient(90deg,#9ec5ff,#7fe0a8 20%,#ffd166 45%,#ff7a59 70%,#ff3d6e);margin:3px 0 2px}.vley .et{display:flex;justify-content:space-between}
 .vctl{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.vplay{width:44px;height:44px;border-radius:50%;border:0;background:var(--mora2);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 6px 16px #4b1d4740;transition:transform .2s}
 .vplay:hover{transform:scale(1.06)}.vplay svg{width:18px;height:18px;fill:#fff}.vctl .tt{font-weight:600}.vctl .tt small{display:block;color:var(--mut);font-weight:400;font-size:13px}
-.vgraf{position:relative;border:1px solid var(--line);border-radius:14px;padding:8px 8px 2px;background:var(--bg);cursor:crosshair}.vgraf svg{display:block;width:100%;height:150px}
+.vgraf{position:relative;border:1px solid var(--line);border-radius:14px;padding:8px 8px 2px;background:var(--bg);cursor:crosshair}.vgraf svg{display:block;width:100%;height:170px}
+.vgw{position:relative;padding:18px 4px 0 34px}.vgp{position:relative}.vgy{position:absolute;left:0;top:18px;width:30px;height:170px;font-size:11px;color:var(--mut);text-align:right}.vgy span{position:absolute;right:4px;translate:0 -50%}
+.vpk{position:absolute;translate:-50% -50%;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff;pointer-events:none}.vpk b{position:absolute;left:50%;bottom:11px;translate:-50% 0;font-size:11.5px;font-weight:700;color:#1d171c;background:#ffffffd9;border-radius:5px;padding:0 4px;white-space:nowrap}
+.vgd{position:relative;height:30px;margin-top:2px}.vgd span{position:absolute;top:0;height:28px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:12.5px;border-left:1px solid #0000004d;cursor:pointer;white-space:nowrap;overflow:hidden}
+.vgd span:first-child{border-left:0}.vgd span:hover{background:#4b1d470d}.vgd b{font-weight:700}.vgd small{color:var(--mut)}
+.vgd .vdc{display:none}
+@media(max-width:700px){.vgd .vdl{display:none}.vgd .vdc{display:inline}.vgd span{flex-direction:column;gap:0;line-height:1.1;font-size:11.5px}.vgd small{font-size:10px}.vgd{height:32px}.vgh{display:none}.vpk b{font-size:10.5px;padding:0 2px}}
+.vgh{position:relative;height:14px}.vgh span{position:absolute;translate:-50% 0;white-space:nowrap;font-size:10px;color:#a39ca2}
+.vtip{position:absolute;top:4px;translate:-50% 0;background:#1d171c;color:#fff;font-size:12.5px;line-height:1.3;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:3}
+.vhov{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #4b1d4799;pointer-events:none}
 .vgraf .cur{transition:transform .35s cubic-bezier(.2,.8,.2,1)}.vgraf text{font:11px Barlow,sans-serif;fill:#6b6169}
 .vcard{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card)}
 .vga{display:block;width:100%;max-width:300px;margin:0 auto}.vga .nd{transition:rotate .9s cubic-bezier(.3,.9,.3,1.15);transform-origin:150px 150px}
@@ -693,18 +702,27 @@ const vColP=v=>{const S=[[0,[158,197,255]],[5,[127,224,168]],[11,[255,209,102]],
   const t=b[0]===a[0]?0:Math.min(1,Math.max(0,(v-a[0])/(b[0]-a[0])));return a[1].map((x,k)=>Math.round(x+(b[1][k]-x)*t))};
 const IPLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',IPAUSA='<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function graficaV(H){
-  const n=H.length,W=1000,Hh=150,top=10,bot=22;const vmax=Math.max(25,...H.map(x=>x[3]||x[1]))*1.08;const X=k=>k/(n-1)*W,Y=v=>top+(1-v/vmax)*(Hh-top-bot);
-  const p=(D.clima.p||{});const z=[[0,p.VIENTO_MIN??3,'#5b7bb0'],[p.VIENTO_MIN??3,p.VIENTO_BUENO??10,'#2e9e5b'],[p.VIENTO_BUENO??10,p.VIENTO_MAX??15,'#e08f10'],[p.VIENTO_MAX??15,vmax,'#d93b3b']];
+  const n=H.length,W=1000,Hh=170;const vmax=Math.ceil(Math.max(25,...H.map(x=>x[3]||x[1]))*1.15/5)*5;const X=k=>k/(n-1)*W,Y=v=>(1-v/vmax)*Hh;
+  const xp=k=>(k/(n-1)*100).toFixed(2)+'%',yp=v=>((1-v/vmax)*100).toFixed(2)+'%';
+  const p=(D.clima.p||{});const z=[[0,p.VIENTO_MIN??3,'#5b7bb0',.08],[p.VIENTO_MIN??3,p.VIENTO_BUENO??10,'#2e9e5b',.1],[p.VIENTO_BUENO??10,p.VIENTO_MAX??15,'#e08f10',.1],[p.VIENTO_MAX??15,vmax,'#d93b3b',.045]];
   const lin=k=>H.map((x,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(x[k]??x[1]).toFixed(1)}`).join('');
-  const dias=H.map((x,i)=>[x,i]).filter(([x,i])=>i&&x[0].slice(11,13)==='00');
-  return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" id="vsvg" aria-label="Velocidad del viento por hora"><defs><linearGradient id="vgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b1d47" stop-opacity=".45"/><stop offset="1" stop-color="#4b1d47" stop-opacity=".03"/></linearGradient></defs>
-    ${z.map(([a,b,c])=>`<rect x="0" width="${W}" y="${Y(Math.min(b,vmax))}" height="${Math.max(0,Y(a)-Y(Math.min(b,vmax)))}" fill="${c}" opacity="${c==='#d93b3b'?.05:.1}"/>`).join('')}
-    ${dias.map(([x,i])=>`<line x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${Hh-bot}" stroke="#0002" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>`).join('')}
-    <path d="${lin(1)}L${W} ${Hh-bot}L0 ${Hh-bot}Z" fill="url(#vgA)"/><path d="${lin(3)}" fill="none" stroke="#9a8c98" stroke-width="1.4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+  const dias=[];H.forEach((x,i)=>{const f=x[0].slice(0,10);if(!dias.length||dias[dias.length-1].f!==f)dias.push({f,a:i,b:i,pk:i});const d=dias[dias.length-1];d.b=i;if(x[1]>H[d.pk][1])d.pk=i});
+  const hoy=CLI().hoy;
+  return `<div class="vgw"><div class="vgy">${[30,20,10,0].filter(v=>v<=vmax).map(v=>`<span style="top:${yp(v)}">${v}</span>`).join('')}<span style="top:-16px;font-weight:600">km/h</span></div>
+   <div class="vgp" id="vgp"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" id="vsvg" aria-label="Velocidad del viento por hora en los próximos 7 días">
+    <defs><linearGradient id="vgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b1d47" stop-opacity=".4"/><stop offset="1" stop-color="#4b1d47" stop-opacity=".02"/></linearGradient></defs>
+    ${dias.map((d,k)=>k%2?`<rect x="${X(d.a)}" width="${X(Math.min(n-1,d.b+1))-X(d.a)}" y="0" height="${Hh}" fill="#1d171c" opacity=".045"/>`:'').join('')}
+    ${z.map(([a,b,c,o])=>`<rect x="0" width="${W}" y="${Y(Math.min(b,vmax))}" height="${Math.max(0,Y(a)-Y(Math.min(b,vmax)))}" fill="${c}" opacity="${o}"/>`).join('')}
+    ${[10,20,30].filter(v=>v<vmax).map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#0000001f" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>`).join('')}
+    ${dias.slice(1).map(d=>`<line x1="${X(d.a)}" x2="${X(d.a)}" y1="0" y2="${Hh}" stroke="#0000004d" vector-effect="non-scaling-stroke"/>`).join('')}
+    <path d="${lin(1)}L${W} ${Hh}L0 ${Hh}Z" fill="url(#vgA)"/><path d="${lin(3)}" fill="none" stroke="#9a8c98" stroke-width="1.4" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
     <path d="${lin(1)}" fill="none" stroke="#4b1d47" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-    <g class="cur" id="vcur"><line x1="0" x2="0" y1="${top-4}" y2="${Hh-bot}" stroke="#4b1d47" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg>
-    <div style="position:relative;height:16px;font-size:11.5px;color:var(--mut)">${[[H[0],0],...dias].map(([x,i])=>`<span style="position:absolute;left:${(i/(n-1)*100).toFixed(2)}%;padding-left:4px">${i?DSEM[dParse(x[0].slice(0,10)).getUTCDay()]:'Ahora'}</span>`).join('')}</div>
-    <div class="et" style="display:flex;gap:14px;font-size:12px;color:var(--mut);padding:2px 4px 6px"><span><i style="display:inline-block;width:14px;height:3px;background:#4b1d47;vertical-align:middle;margin-right:4px"></i>viento</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9a8c98;vertical-align:middle;margin-right:4px"></i>ráfagas</span><span style="color:#2e9e5b">■ bueno</span><span style="color:#e08f10">■ con cuidado</span><span style="color:#d93b3b">■ no aplicar</span></div>`;
+    <g class="cur" id="vcur"><line x1="0" x2="0" y1="0" y2="${Hh}" stroke="#4b1d47" stroke-width="2" vector-effect="non-scaling-stroke"/></g></svg>
+    ${dias.map(d=>{const x=H[d.pk];const c=AC[aplicar(x[1]).n];return `<i class="vpk" style="left:${xp(d.pk)};top:${yp(x[1])};--c:${c}" title="Pico del día: ${x[1]} km/h a las ${hTxt(x[0])}"><b>${Math.round(x[1])}</b></i>`}).join('')}
+    <div class="vtip" id="vtip" hidden></div><i class="vhov" id="vhov" hidden></i></div>
+   <div class="vgd">${dias.map(d=>{const w=(d.b-d.a+1)/(n)*100;const lb=d.f===hoy?'Hoy':d.f===masDias(hoy,1)?'Mañana':DSEM[dParse(d.f).getUTCDay()];const cr=DSEM[dParse(d.f).getUTCDay()];return w<4?'':`<span style="left:${xp(d.a)};width:${w.toFixed(2)}%" data-vd="${d.f}"><b class="vdl">${lb}</b><b class="vdc">${d.f===hoy?'Hoy':cr}</b>${w>6?` <small>${fF(d.f).slice(0,5)}</small>`:''}</span>`}).join('')}</div>
+   <div class="vgh">${H.map((x,i)=>{const h=x[0].slice(11,13);return (h==='06'||h==='12'||h==='18')&&i>2&&i<H.length-4?`<span style="left:${xp(i)}">${h==='12'?'12 m':+h>12?(+h-12)+' p':+h+' a'}</span>`:''}).join('')}</div></div>
+   <div class="et" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);padding:6px 4px 6px 34px"><span><i style="display:inline-block;width:14px;height:3px;background:#4b1d47;vertical-align:middle;margin-right:4px"></i>viento por hora</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #9a8c98;vertical-align:middle;margin-right:4px"></i>ráfagas</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#4b1d47;vertical-align:-1px;margin-right:4px"></i>pico del día</span><span style="color:#2e9e5b">■ bueno para aplicar</span><span style="color:#e08f10">■ con cuidado</span><span style="color:#d93b3b">■ no aplicar</span></div>`;
 }
 function rosaV(H){
   const B=[[0,3,'#8fa9d1','menos de 3'],[3,10,'#2e9e5b','3 a 10'],[10,15,'#e08f10','10 a 15'],[15,999,'#d93b3b','15 o más']];const S=16,cnt=Array.from({length:S},()=>B.map(()=>0));
@@ -1158,8 +1176,13 @@ document.addEventListener('input',e=>{if(e.target.id!=='busP')return;const q=e.t
   document.querySelectorAll('.side details').forEach(d=>{const v=d.querySelectorAll('.pl:not(.oc)').length;d.hidden=!v;if(q&&v)d.open=true})});
 setInterval(()=>{const h=$('#hace');if(h)h.textContent=hace(render.t)},60000);
 addEventListener('resize',()=>{if($('#vcv'))particulas(true)});
+document.addEventListener('mousemove',e=>{const gp=e.target.closest&&e.target.closest('#vgp');const tp=$('#vtip'),hv=$('#vhov');if(!tp)return;
+  if(!gp){tp.hidden=hv.hidden=true;return}const r=gp.getBoundingClientRect(),vt=VTO(),H=vt.horas;const k=Math.round(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*(H.length-1));const x=H[k];const a=aplicar(x[1]);
+  const f=k/(H.length-1),l=(f*100)+'%';hv.style.left=l;tp.style.left=Math.min(Math.max(f*r.width,95),r.width-95)+'px';tp.hidden=hv.hidden=false;
+  tp.innerHTML=`<b>${dTxt(x[0]).charAt(0).toUpperCase()+dTxt(x[0]).slice(1)}, ${hTxt(x[0])}</b><br>${x[1]} km/h · ráfagas ${x[3]??'—'} · del ${rumboC(x[2])}<br><span style="color:${['#7fe0a8','#ffd166','#ff8a80','#9ec5ff'][a.n]}">${a.t}</span>`});
 document.addEventListener('click',e=>{if(e.target.closest('#vPlay')){playV();return}
-  const gr=e.target.closest('#vgraf');if(gr){const sv=$('#vsvg').getBoundingClientRect();const vt=VTO();const f=Math.min(1,Math.max(0,(e.clientX-sv.left)/sv.width));pintaViento(Math.round(f*(vt.horas.length-1)));return}
+  const gd=e.target.closest('.vgd [data-vd]');if(gd){const vt=VTO();const k=vt.horas.findIndex(x=>x[0].slice(0,10)===gd.dataset.vd&&+x[0].slice(11,13)>=9);if(k>=0)pintaViento(k);return}
+  const gr=e.target.closest('#vgp');if(gr){const sv=gr.getBoundingClientRect();const vt=VTO();const f=Math.min(1,Math.max(0,(e.clientX-sv.left)/sv.width));pintaViento(Math.round(f*(vt.horas.length-1)));return}
   const b=e.target.closest('[data-vh]');if(b){pintaViento(+b.dataset.vh);return}
   const d=e.target.closest('[data-vd]');if(d){const vt=VTO();const j=vt.horas.findIndex(x=>x[0].slice(0,10)===d.dataset.vd&&+x[0].slice(11,13)>=9);const k=j>=0?j:vt.horas.findIndex(x=>x[0].slice(0,10)===d.dataset.vd);if(k>=0)pintaViento(k)}});
 document.addEventListener('change',e=>{if(e.target.id==='selW'){V.wi=+e.target.value;V.edit=null;render()}else if(e.target.id==='selP'){abrir(e.target.value)}});
